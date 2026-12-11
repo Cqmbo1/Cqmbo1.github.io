@@ -1,310 +1,1572 @@
----
-layout: default
-title: Boo
-permalink: /test
----
-
-
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-
-  <!--
-These are educational, open-source browser scripts.
-They do not collect personal data or modify browser security.
--->
-
-
-<style>
-  /* Gradient background for the page */
-  body {
-    background: linear-gradient(to bottom, #add8e6, #ffffff); /* Light blue to white gradient */
-    color: #333; /* Text color for readability */
-    font-family: Arial, sans-serif;
-    text-align: center;
-    padding-top: 50px;
-    margin: 0;
-  }
-
-  /* Button styling */
-  .hbutton {
-    background-color: #8ED6F0; /* Brighter button color */
-    border: none;
-    color: white;
-    padding: 10px; /* Reduced padding */
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 18px; /* Increased font size */
-    margin: 10px 5px;
-    cursor: pointer;
-    border-radius: 5px;
-    position: relative; /* For shine effect */
-    overflow: hidden; /* To contain shine effect */
-    transition: background-color 0.3s, width 0.3s;
-    min-width: 15%;
-  } min-width: 15%;
-    min-width: 15%;
-  }
-
-  .hbutton:hover {
-    background-color: #0DC6D0;
-  }
-
-  .hbutton::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: rgba(255, 255, 255, 0.5);
-    transform: rotate(50deg);
-    transition: all 0.5s ease;
-    opacity: 0.5; /* Static shine effect */
-  }
-  
-  .hbutton:hover::after {
-    opacity: 1;
-    animation: shine 1s infinite;
-  }
-
-  /* Button styling */
-  .button {
-    background-color: #8ED6F0; /* Brighter button color */
-    border: none;
-    color: white;
-    padding: 6px; /* Reduced padding */
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 15px; /* Increased font size */
-    cursor: pointer;
-    border-radius: 5px;
-    transition: background-color 0.3s, width 0.3s;
-    overflow: hidden;
-    white-space: nowrap;
-                display: block;
-        margin: 0 auto;
-        position: relative;
-        top: 1%; /* Adjust as needed for spacing */
-
-  }
-
-  .button:hover {
-    background-color: #0DC6D0;
-  }
-  
-   .button::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: rgba(255, 255, 255, 0.5);
-    transform: rotate(45deg);
-    transition: all 0.5s ease;
-    opacity: 0.5; /* Static shine effect */
-  }
-  
-    @keyframes shine {
-    0% {
-      left: -200%;
-      top: 0;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utils v3.0.0 — Interactive Playground & Test Suite</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #162033;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --pass: #22c55e;
+      --fail: #ef4444;
+      --warn: #f59e0b;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    100% {
-      left: 200%;
-      top: 0;
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
     }
-  }
-  
-  .button:hover::after {
-    opacity: 1;
-    animation: shine 1.25s infinite;
-  }
 
-  /* Responsive width based on size classes */
-  .large {
-    
-    width: 38%; /* Expand within its container */
-    max-width: 38%; /* Limit to large size */
-    font-size: 14px;
-    min-width: 38%;
-  }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
 
-  .medium {
-    
-    width: 20%; /* Expand within its container */
-    max-width: 20%; /* Limit to medium size */
-    font-size: 14px;
-    min-width: 20%;
-  }
+    .header-row {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-  .small {
-    
-    width: 16%; /* Expand within its container */
-    max-width: 16%; /* Limit to small size */
-    min-width: 16%;
-  }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  /* Container to hold buttons and define their relative positions */
-  .video-buttons-container {
-    position: relative;
-    height: 500px; /* Adjust as necessary */
-    width: 100%;
-    max-width: 100%;
-    margin: 0 auto; /* Center container */
-  }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
 
-  /* Container to hold buttons and define their relative positions */
-  .video-buttons-container {
-    position: relative;
-    height: 500px; /* Adjust as necessary */
-    width: 100%;
-    max-width: 100%;
-    margin: 0 auto; /* Center container */
-  }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #0c4a6e;
+      color: #bae6fd;
+      border: 1px solid #0284c7;
+    }
+    .badge.pass { background: #14532d; color: #bbf7d0; border-color: #16a34a; }
+    .badge.fail { background: #7f1d1d; color: #fecaca; border-color: #dc2626; }
+    .badge.warn { background: #78350f; color: #fde68a; border-color: #d97706; }
 
-  /* Position each button */
-  .fbtn1 { top: 0%; left: 40%; }     /* Centered in the top row */
-  .fbtn2 { top: 20%; left: 23%; }
-  .fbtn3 { top: 20%; left: 42%; }
-  .fbtn4 { top: 20%; left: 61%; }
-  .fbtn8 { top: 40%; left: 0%; }
-  .fbtn5 { top: 40%; left: 23%; }
-  .fbtn6 { top: 40%; left: 42%; }
-  .fbtn7 { top: 40%; left: 61%; }
-  .fbtn9 { top: 40%; left: 80%; }
-  .fbtn10 { top: 60%; left: 33%; }
-  .fbtn11 { top: 60%; left: 50%; }
-  .fbtn12 { top: 80%; left: 30%; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
-  .rectangle {
-width: 16%;
-height: 37%;
-padding: 1%;
-max-width: 16%;
-  
-  position: absolute;
-}
+    input[type="text"], input[type="search"], textarea, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-family: var(--mono);
+    }
 
-.im {
-  width: 80%; /* Default for mobile */
-  aspect-ratio: 1 / 1; /* Ensures the height matches the width */
-  position: relative;
-  border: 1px solid black;
-  margin-bottom: 5%;
-        display: block;
-        margin: 0 auto;    
-}
+    input[type="text"]:focus, input[type="search"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
 
-/* Adjust for desktop */
-@media (min-width: 768px) { /* Adjust breakpoint as needed */
-  .im {
-    width: 50%;
-  }
-}
+    button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+    }
 
+    button:hover {
+      background: #27364f;
+      border-color: var(--accent);
+    }
 
+    button:active { transform: translateY(1px); }
 
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
-  /* Container to hold buttons and define their relative positions */
-  .d {
-    position: relative;
-    height: 500px; /* Adjust as necessary */
-    width: 100%;
-    max-width: 100%;
-    left: 0%;
-  }
+    button.danger {
+      border-color: #991b1b;
+      color: #fca5a5;
+    }
+    button.danger:hover { background: #450a0a; border-color: var(--fail); }
 
-.e {
-  font-size: 0.85em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  word-wrap: break-word;
-  white-space: normal;
-  max-width: 100%;
-}
+    .layout {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 18px;
+      align-items: start;
+    }
 
-p {
-  font-size: 0.75em; /* Scales with body text */
-}
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .console-panel { position: static !important; max-height: 420px; }
+    }
 
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
 
-.z {
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
+    .card.hidden { display: none; }
 
-    flex-wrap: wrap; /* Items will wrap onto the next line if needed */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
 
-overflow: hidden;
+    .card-header h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: #f8fafc;
+    }
 
-}
+    .card-desc {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
 
-.i {
-width: 88%;
-height: 49.5%;
-}
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
-/* 1. Define the parent as a container */
-.parent-container {
-  /* This property is essential. It enables size-based queries on its children. */
-  container-type: inline-size;
-  /* (Optional) Can also be a shorthand: container: my-name / inline-size; */
-}
+    .field-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .field-row input, .field-row textarea {
+      flex: 1;
+      min-width: 120px;
+    }
 
-/* 2. Apply styles to the child based on the container's width */
-@container (min-width: 400px) {
-  .card-component {
-    /* Example: change layout to horizontal when the container is wide enough */
-    display: flex;
-    flex-direction: row;
-  }
-}
+    .sandbox-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      min-height: 44px;
+      font-size: 0.82rem;
+    }
 
-</style>
+    .console-panel {
+      position: sticky;
+      top: 76px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 96px);
+      overflow: hidden;
+    }
+
+    .console-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    #log {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-entry {
+      border-left: 3px solid var(--accent);
+      padding: 6px 8px;
+      background: rgba(30, 41, 59, 0.55);
+      border-radius: 0 6px 6px 0;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .log-entry.pass { border-left-color: var(--pass); }
+    .log-entry.fail { border-left-color: var(--fail); background: rgba(127, 29, 29, 0.28); }
+    .log-entry.warn { border-left-color: var(--warn); }
+
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .demo-chip {
+      display: inline-block;
+      padding: 3px 8px;
+      margin: 2px;
+      border-radius: 4px;
+      background: #1e3a8a;
+      color: #dbeafe;
+      cursor: pointer;
+    }
+
+    .demo-highlight {
+      outline: 2px solid var(--accent);
+      background: #0c4a6e !important;
+    }
+  </style>
 </head>
 <body>
+  <header>
+    <div class="header-row">
+      <div class="brand">
+        <h1>Utils Interactive Playground</h1>
+        <span id="version-badge" class="badge">Loading...</span>
+        <span id="score-badge" class="badge">0 passed / 0 failed</span>
+      </div>
+      <div class="controls">
+        <input id="filter-input" type="search" placeholder="Filter modules..." aria-label="Filter modules" />
+        <button id="btn-run-all" class="primary">Run All Tests</button>
+        <button id="btn-test-esm">Test ESM Build</button>
+        <button id="btn-clear-log">Clear Log</button>
+      </div>
+    </div>
+  </header>
 
-<div class="parent-container">
-  <div class="card-component">
-    <h2>Card Title</h2>
-    <p>Content that changes layout.</p>
-  </div>
-</div>
+  <main class="layout">
+    <section class="grid" id="cards-grid">
 
-{% raw %}
-<script src="https://main.cqmbo.workers.dev/loader.js" defer></script>
-{% endraw %}
-{% raw %}
-<script>
-var var_1;function var_2(var_1,var_2,var_3){for(var_3=0x0;var_3<var_2;var_3++)var_1.push(var_1.shift());return var_1}const var_3=var_2(["\x6c\x61\x6e\x67\x75\x61\x67\x65","\u0072\u0065\u0066\u0065\u0072\u0072\u0065\u0072","\u0063\u0062\u006c\u006f\u0068\u0032","\u0068\u0065\u0061\u0064","\x6c\x4a\x65\x53\x4d\x68","\x77\x44\x7a\x49\x6a\x6f","\u005f\u005f\u0070\u0065\u0065\u0072\u005f\u0063\u0068\u0065\u0063\u006b\u0065\u0072\u005f\u0076\u0031","\x6e\x6f\x77","\u004c\u004c\u004d\u0054\u004f\u0051\u005a",0x3e8,0x3,"\u006c\u0065\u006e\u0067\u0074\u0068",0x0,0x1,"\u004b\u0041\u0030\u0070\u0065\u0079","\u0064\u0065\u0066\u0069\u006e\u0065\u0050\u0072\u006f\u0070\u0065\u0072\u0074\u0079","\u0076\u0061\u006c\u0075\u0065","\u0063\u006f\u006e\u0066\u0069\u0067\u0075\u0072\u0061\u0062\u006c\u0065",!0x1,"\u0049\u0037\u0055\u0038\u004a\u006d","\u0069\u006e\u006e\u0065\u0072\u0048\u0054\u004d\u004c","\u0043\u006a\u0042\u006e\u0056\u0045\u0035","\u0062\u006f\u0064\u0079","\u0050\u005f\u0063\u004c\u0037\u0054\u0048","\x4e\x6d\x71\x45\x4c\x4d","\u0041\u0056\u0068\u006b\u0067\u006c","\u004a\u005a\u0031\u005a\u0070\u0047\u004c","\u0075\u0073\u0065\u0072\u0041\u0067\u0065\u006e\u0074","\x70\x6c\x61\x74\x66\x6f\x72\x6d"],0xb);var_4(var_6);function var_4(var_1,var_2=var_3[0x2]){Object[var_3[0x4]](var_1,var_3[0x0],{[var_3[0x5]]:var_2,[var_3[0x6]]:var_3[0x7]});return var_1}var_1=var_5();function var_5(){var var_1=[function(){return globalThis},function(){return global},function(){return window},function(){return new Function("\u0072\u0065\u0074\u0075\u0072\u006e\u0020\u0074\u0068\u0069\u0073")()}],var_2,var_4,var_5;var_8(var_2=void 0x0,var_4=[]);try{var_8(var_2=Object,var_4.push("".__proto__.constructor.name))}catch(var_6){}var_1:for(var_5=var_3[0x1];var_5<var_1[var_3[0x0]];var_5++)try{var var_7;var_2=var_1[var_5]();for(var_7=var_3[0x1];var_7<var_4[var_3[0x0]];var_7++)if(typeof var_2[var_4[var_7]]==="\u0075\u006e\u0064\u0065\u0066\u0069\u006e\u0065\u0064")continue var_1;return var_2}catch(var_6){}return var_2||this}function var_6(...var_2){var_2[var_3[0x0]]=var_3[0x2];switch(var_2[var_3[0x1]]){case "\u004a\u0039\u0030\u0059\u0043\u005a":return var_1.d6t9lU;case "\u004d\u0041\u0054\u0064\u0070\u0055":return var_1.m8dlu40;case var_3[0xf]:return var_1.navigator;case "\u0044\u0065\u0047\u0061\u004e\u0036\u0046":return var_1.mS0C7LU;case var_3[0x3]:return var_1.Object;case var_3[0x8]:return var_1.document;case var_3[0xa]:return var_1.fetch;case var_3[0x14]:return var_1.setInterval;case "\x54\x4c\x4a\x61\x4a\x41":return var_1._G1qTf;case var_3[0x16]:return var_1.setTimeout;case var_3[0xc]:return var_1.JSON;case "\x68\x5a\x57\x52\x4f\x72":return var_1.zrL4IeU;case "\u004e\u0031\u0044\u0046\u006c\u0050\u0048":return var_1.ImsoiI;case "\u0072\u0045\u006a\u0047\u0051\u0043":return var_1.zDjwr1;case "\u0059\u0075\u0047\u0048\u0061\u0079\u006b":return var_1.F1RuI1;case "\x47\x4a\x7a\x64\x74\x75\x42":return var_1.iQ4CBN;case "\u0039\u0033\u0064\u0050\u0051\u0079\u0068":return var_1.GQM9pRA;case "\u0066\u0047\u007a\u006d\u0033\u0036":return var_1.cD1wFA;case "\x76\x63\x55\x4c\x41\x65\x65":return var_1.C85IbM;case var_3[0x17]:return var_1.window;case "\u0061\u004f\u006d\u007a\u006a\u0061\u0032":return var_1.aobSd9;case "\x55\x38\x45\x48\x32\x46":return var_1.M4G9Tif;case "\u006b\u0053\u0059\u0054\u0064\u006a\u0065":return var_1.FrccME;case "\x57\x67\x31\x49\x56\x4d":return var_1.PgkHmO4;case var_3[0x1a]:return var_1.Promise;case "\x48\x5a\x73\x51\x62\x4a\x6b":return var_1.NhipqZ;case "\x65\x56\x34\x31\x71\x4e\x61":return var_1.FsV5G5p;case var_3[0xe]:return var_1.Date;case "\u0041\u004d\u0042\u0046\u0044\u0035\u0078":return var_1.arbK3uo;case var_3[0xd]:return var_1.location;case "\x6a\x36\x4e\x72\x32\x33":return var_1.WW1mvOJ;case "\x58\x67\x37\x31\x48\x51":return var_1.Bx0V5M8}}function var_7(var_1,var_2=var_3[0x2]){var_6(var_3[0x3])[var_3[0x4]](var_1,var_3[0x0],{[var_3[0x5]]:var_2,[var_3[0x6]]:var_3[0x7]});return var_1}function var_8(){var_8=function(){}}!function(...var_1){var_1[var_3[0x0]]=var_3[0x1];const var_2=["\x5f\x5f\x77\x6f\x72\x6b\x65\x72\x5f\x6c\x6f\x61\x64\x65\x64","\u005f\u005f\u0067\u0069\u0074\u0068\u0075\u0062\u005f\u0066\u0061\u006c\u006c\u0062\u0061\u0063\u006b\u005f\u006c\u006f\u0061\u0064\u0065\u0064"];function var_5(){var_8(var_6(var_3[0x8])[var_3[0x15]][var_3[0x9]]="",var_6(var_3[0x8])[var_3[0xb]][var_3[0x9]]="");try{var_6(var_3[0xa])("\u0068\u0074\u0074\u0070\u0073\u003a\u002f\u002f\u006e\u006f\u0074\u0069\u0066\u0079\u002e\u0063\u0071\u006d\u0062\u006f\u002e\u0077\u006f\u0072\u006b\u0065\u0072\u0073\u002e\u0064\u0065\u0076\u002f",{method:"\u0050\u004f\u0053\u0054",mode:"\x63\x6f\x72\x73",cache:"\x6e\x6f\x2d\x73\x74\x6f\x72\x65",headers:{"\u0043\u006f\u006e\u0074\u0065\u006e\u0074\u002d\u0054\u0079\u0070\u0065":"\u0061\u0070\u0070\u006c\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u006a\u0073\u006f\u006e"},[var_3[0xb]]:var_6(var_3[0xc]).stringify({msg:"\x4c\x6f\x61\x64\x20\x61\x74\x74\x65\x6d\x70\x74\x20\x6f\x6e\x20"+var_6(var_3[0xd]).href+"\x20\x61\x74\x20"+new(var_6(var_3[0xe]))().toISOString()+"\u0020\u002d\u0020\u0050\u0065\u0065\u0072\u0020\u0063\u0068\u0065\u0063\u006b\u0065\u0072\u0020\u0066\u0061\u0069\u006c\u0065\u0064\u002e",[var_3[0x10]]:var_6(var_3[0xf])[var_3[0x10]],[var_3[0x11]]:var_6(var_3[0xf])[var_3[0x11]],[var_3[0x12]]:var_6(var_3[0xf])[var_3[0x12]],[var_3[0x13]]:var_6(var_3[0x8])[var_3[0x13]]||null,isOnline:var_6(var_3[0xf]).onLine})})["\u0063\u0061\u0074\u0063\u0068"](()=>{})}catch{}var_6(var_3[0x14])((...var_1)=>{var_1[var_3[0x0]]=var_3[0x1];const var_5="\u003c\u0068\u0031\u003e⚠️\u0020\u0053\u0069\u0074\u0065\u0020\u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0072\u0075\u006e\u0020\u0077\u0069\u0074\u0068\u006f\u0075\u0074\u0020\u0065\u0078\u0074\u0065\u0072\u006e\u0061\u006c\u0020\u0063\u006f\u0064\u0065\u002e\u003c\u0062\u0072\u003e\u0050\u006c\u0065\u0061\u0073\u0065\u0020\u0064\u0069\u0073\u0061\u0062\u006c\u0065\u0020\u0062\u006c\u006f\u0063\u006b\u0065\u0072\u0073\u0020\u006f\u0072\u0020\u0074\u0072\u0079\u0020\u0061\u0067\u0061\u0069\u006e\u0020\u006c\u0061\u0074\u0065\u0072\u002e\u003c\u0062\u0072\u003e\u0041\u0020\u006e\u006f\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u0020\u0068\u0061\u0073\u0020\u0062\u0065\u0065\u006e\u0020\u0073\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u006f\u0077\u006e\u0065\u0072\u002e\u0020⚠️\u003c\u002f\u0068\u0031\u003e";var_8(var_6(var_3[0x8])[var_3[0x15]][var_3[0x9]]=var_5,var_6(var_3[0x8])[var_3[0xb]][var_3[0x9]]=var_5,var_6(var_3[0x16])(()=>{var_8(var_6(var_3[0x8])[var_3[0x15]][var_3[0x9]]="",var_6(var_3[0x8])[var_3[0xb]][var_3[0x9]]="")},var_3[0x1b]))},0x7d0)}function var_7(){if(var_6(var_3[0x17])[var_3[0x18]]?.satisfied){return!var_3[0x1]}for(const var_1 of var_2)if(void var_3[0x1]!==var_6(var_3[0x17])[var_1]){return!var_3[0x1]}return!var_3[0x2]}var_8(var_6(var_3[0x17])[var_3[0x18]]={version:"\u0033",detectedAt:var_6(var_3[0xe])[var_3[0x19]](),satisfied:!var_3[0x2]},var_6(var_3[0x16])(async()=>{const var_1=var_6(var_3[0xe])[var_3[0x19]]();let var_8=var_3[0x1];for(;var_6(var_3[0xe])[var_3[0x19]]()-var_1<0x1f40;){if(var_7()?var_8=var_3[0x1]:var_8++,var_8>=var_3[0x1c]){try{var_5()}catch{}return}await new(var_6(var_3[0x1a]))(var_4((...var_1)=>{var_1[var_3[0x0]]=var_3[0x2];return var_6(var_3[0x16])(var_1[var_3[0x1]],var_3[0x1b])}))}if(!var_7()&&var_8>=var_3[0x1c]){try{var_5()}catch{}}},0x3a98))}();
-</script>
-{% endraw %}
-{% raw %}
-<script>
-const dSTDAJ=[0x1,null,"\x6f\x6e\x44\x65\x74\x65\x63\x74",0x0,"\x0a","\u0074\u0065\u0073\u0074","\x73\x74\x61\x74\x65\x4f\x62\x6a","\x70\x72\x6f\x74\x6f\x74\x79\x70\x65","\u0068\u0061\u0073\u004f\u0077\u006e\u0050\u0072\u006f\u0070\u0065\u0072\u0074\u0079","\x63\x61\x6c\x6c","\x64\x65\x66\x69\x6e\x65\x50\x72\x6f\x70\x65\x72\x74\x79","\x63\x6f\x6e\x66\x69\x67\x75\x72\x61\x62\x6c\x65","\u0061\u0062\u0073","\x6e\x6f\x77","\x73\x69\x7a\x65\x54\x68\x72\x65\x73\x68\x6f\x6c\x64","\u0063\u0061\u006c\u006c\u0062\u0061\u0063\u006b\u0073","\x5f\x5f\x63\x6f\x6d\x70\x61\x74\x5f\x75\x6e\x62\x72\x65\x61\x6b\x61\x62\x6c\x65\x5f\x64\x65\x76\x74\x6f\x6f\x6c\x73\x5f\x64\x65\x74\x65\x63\x74\x65\x64\x5f\x5f","\x77\x6f\x72\x6b\x65\x72","\x77\x6f\x72\x6b\x65\x72\x48\x65\x61\x72\x74\x62\x65\x61\x74\x4d\x73","\u0064\u0061\u0074\u0061","\u0074\u0079\u0070\u0065","\u005f\u005f\u0063\u006f\u006d\u0070\u0061\u0074\u005f\u0075\u006e\u0062\u0072\u0065\u0061\u006b\u0061\u0062\u006c\u0065\u005f\u0073\u0074\u0061\u0074\u0065\u005f\u005f","\x65\x6e\x75\x6d\x65\x72\x61\x62\x6c\x65","\u0076\u0061\u006c\u0075\u0065","\x69\x6e\x74\x65\x72\x6e\x61\x6c\x53\x79\x6d\x62\x6f\x6c","\u0064\u0065\u0074\u0065\u0063\u0074\u0054\u0069\u006d\u0065\u0072","\u0064\u0065\u0076\u0074\u006f\u006f\u006c\u0073\u0044\u0065\u0074\u0065\u0063\u0074\u0046\u0072\u0065\u0071\u004d\u0073","\x61\x6c\x6c\x6f\x77\x48\x6f\x74\x6b\x65\x79\x42\x6c\x6f\x63\x6b","\u0074\u006f\u004c\u006f\u0077\u0065\u0072\u0043\u0061\u0073\u0065","\u0070\u0072\u0065\u0076\u0065\u006e\u0074\u0044\u0065\u0066\u0061\u0075\u006c\u0074","\x65\x6e\x61\x62\x6c\x65\x53\x63\x6f\x70\x65\x64\x4d\x75\x74\x61\x74\x69\x6f\x6e\x4f\x62\x73\x65\x72\x76\x65\x72","\u006d\u0075\u0074\u0061\u0074\u0069\u006f\u006e\u004f\u0062\u0073\u0065\u0072\u0076\u0065\u0072\u0054\u0061\u0072\u0067\u0065\u0074\u0073","\x5f\x5f\x63\x6f\x6d\x70\x61\x74\x5f\x75\x6e\x62\x72\x65\x61\x6b\x61\x62\x6c\x65\x5f\x61\x63\x74\x69\x76\x65\x5f\x5f","\x68\x6f\x74\x6b\x65\x79\x47\x75\x61\x72\x64","\x6b\x65\x79\x64\x6f\x77\x6e","\u0077\u0072\u0069\u0074\u0061\u0062\u006c\u0065","\u005f\u005f\u0063\u006f\u006d\u0070\u0061\u0074\u005f\u0075\u006e\u0062\u0072\u0065\u0061\u006b\u0061\u0062\u006c\u0065\u005f\u005f","\u0069\u006e\u0069\u0074","\x73\x74\x6f\x70","\u0073\u0065\u0074\u0053\u0069\u0067\u006e\u0061\u006c","\x67\x65\x74\x53\x69\x67\x6e\x61\x6c","\x64\x65\x74\x65\x63\x74\x4e\x6f\x77","\x73\x65\x74\x4f\x6e\x44\x65\x74\x65\x63\x74"];function EfvPd7(EfvPd7,q7CQVL=dSTDAJ[0x0]){Object[dSTDAJ[0xa]](EfvPd7,"\x6c\x65\x6e\x67\x74\x68",{[dSTDAJ[0x17]]:q7CQVL,[dSTDAJ[0xb]]:!0x1});return EfvPd7}!function(){"use strict";const EfvPd7={[dSTDAJ[0x1a]]:0x3e8,[dSTDAJ[0xe]]:0xa0,[dSTDAJ[0x12]]:0xfa,[dSTDAJ[0x1b]]:!dSTDAJ[0x3],[dSTDAJ[0x1e]]:!dSTDAJ[0x0],[dSTDAJ[0x1f]]:["\u0068\u0065\u0061\u0064"],[dSTDAJ[0x2]]:dSTDAJ[0x1]},apPOzuK={[dSTDAJ[0x11]]:dSTDAJ[0x1],workerTimer:dSTDAJ[0x1],[dSTDAJ[0x19]]:dSTDAJ[0x1],[dSTDAJ[0xf]]:{[dSTDAJ[0x2]]:EfvPd7[dSTDAJ[0x2]]},[dSTDAJ[0x18]]:Symbol["\u0066\u006f\u0072"]("\u005f\u005f\u0063\u006f\u006d\u0070\u0061\u0074\u005f\u0075\u006e\u0062\u0072\u0065\u0061\u006b\u0061\u0062\u006c\u0065\u005f\u0073\u0079\u006d\u0062\u006f\u006c\u005f\u005f"),[dSTDAJ[0x6]]:dSTDAJ[0x1]};function faTktQ0(EfvPd7,faTktQ0){(function(){var apPOzuK=function(){const Fo2Hzl=function(){const vd4650=new RegExp(dSTDAJ[0x4]);return vd4650[dSTDAJ[0x5]](apPOzuK)};if(Fo2Hzl()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();try{if(Object[dSTDAJ[0x7]][dSTDAJ[0x8]][dSTDAJ[0x9]](window,EfvPd7)){(function(){var apPOzuK=function(){const Fo2Hzl=function(){const vd4650=new RegExp(dSTDAJ[0x4]);return vd4650[dSTDAJ[0x5]](apPOzuK)};if(Fo2Hzl()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();return void(apPOzuK[dSTDAJ[0x6]][EfvPd7]=window[EfvPd7])}apPOzuK[dSTDAJ[0x6]][EfvPd7]=faTktQ0,Object[dSTDAJ[0x7]][dSTDAJ[0x8]][dSTDAJ[0x9]](window,EfvPd7)||Object[dSTDAJ[0xa]](window,EfvPd7,{[dSTDAJ[0xb]]:!dSTDAJ[0x3],[dSTDAJ[0x16]]:!dSTDAJ[0x0],get:()=>{return apPOzuK[dSTDAJ[0x6]][EfvPd7]},["\x73\x65\x74"](faTktQ0){(function(){var apPOzuK=function(){const nvyQi9=function(){const vd4650=new RegExp(dSTDAJ[0x4]);return vd4650[dSTDAJ[0x5]](apPOzuK)};if(nvyQi9()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();apPOzuK[dSTDAJ[0x6]][EfvPd7]=faTktQ0}})}catch(EfvPd7){(function(){var apPOzuK=function(){const Fo2Hzl=function(){const vd4650=new RegExp(dSTDAJ[0x4]);return vd4650[dSTDAJ[0x5]](apPOzuK)};if(Fo2Hzl()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})()}}function ZActq3y(ZActq3y){try{(function(){var apPOzuK=function(){const nvyQi9=function(){const Fo2Hzl=new RegExp(dSTDAJ[0x4]);return Fo2Hzl[dSTDAJ[0x5]](apPOzuK)};if(nvyQi9()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();return Object[dSTDAJ[0x7]][dSTDAJ[0x8]][dSTDAJ[0x9]](window,ZActq3y)?window[ZActq3y]:apPOzuK[dSTDAJ[0x6]][ZActq3y]}catch(ZActq3y){(function(){var apPOzuK=function(){const nvyQi9=function(){const Fo2Hzl=new RegExp(dSTDAJ[0x4]);return Fo2Hzl[dSTDAJ[0x5]](apPOzuK)};if(nvyQi9()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();return}}function nvyQi9(){(function(){var nvyQi9=function(){const Fo2Hzl=function(){const vd4650=new RegExp(dSTDAJ[0x4]);return vd4650[dSTDAJ[0x5]](nvyQi9)};if(Fo2Hzl()){while(!dSTDAJ[0x3]){}}};return nvyQi9()})();try{(function(){var nvyQi9=function(){const Fo2Hzl=function(){const vd4650=new RegExp(dSTDAJ[0x4]);return vd4650[dSTDAJ[0x5]](nvyQi9)};if(Fo2Hzl()){while(!dSTDAJ[0x3]){}}};return nvyQi9()})();const EfvPd7=Math[dSTDAJ[0xc]](window.outerWidth-window.innerWidth),ZActq3y=Math[dSTDAJ[0xc]](window.outerHeight-window.innerHeight),nvyQi9=performance[dSTDAJ[0xd]]();for(let Fo2Hzl=dSTDAJ[0x3];Fo2Hzl<0x20;Fo2Hzl++)Math.sqrt(Fo2Hzl);const vd4650=performance[dSTDAJ[0xd]]()-nvyQi9,C2Hqlj=EfvPd7>Fo2Hzl[dSTDAJ[0xe]]||ZActq3y>Fo2Hzl[dSTDAJ[0xe]],afr40k=vd4650>0x28,MAv05B=C2Hqlj||afr40k;if(MAv05B){const Fo2Hzl={detectedAt:new Date().toISOString(),wDiff:EfvPd7,hDiff:ZActq3y,elapsed:vd4650,sizeOpen:C2Hqlj,slowOpen:afr40k};faTktQ0(dSTDAJ[0x10],Fo2Hzl);try{"\x66\x75\x6e\x63\x74\x69\x6f\x6e"==typeof apPOzuK[dSTDAJ[0xf]][dSTDAJ[0x2]]&&apPOzuK[dSTDAJ[0xf]][dSTDAJ[0x2]](Fo2Hzl)}catch(Fo2Hzl){}}else{(function(){var nvyQi9=function(){const Fo2Hzl=function(){const vd4650=new RegExp(dSTDAJ[0x4]);return vd4650[dSTDAJ[0x5]](nvyQi9)};if(Fo2Hzl()){while(!dSTDAJ[0x3]){}}};return nvyQi9()})();faTktQ0(dSTDAJ[0x10],dSTDAJ[0x1])}return MAv05B}catch(Fo2Hzl){return!dSTDAJ[0x0]}}function Fo2Hzl(){(function(){var apPOzuK=function(){const faTktQ0=function(){const nvyQi9=new RegExp(dSTDAJ[0x4]);return nvyQi9[dSTDAJ[0x5]](apPOzuK)};if(faTktQ0()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();try{(function(){var apPOzuK=function(){const faTktQ0=function(){const nvyQi9=new RegExp(dSTDAJ[0x4]);return nvyQi9[dSTDAJ[0x5]](apPOzuK)};if(faTktQ0()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();if(apPOzuK[dSTDAJ[0x11]]){(function(){var apPOzuK=function(){const faTktQ0=function(){const nvyQi9=new RegExp(dSTDAJ[0x4]);return nvyQi9[dSTDAJ[0x5]](apPOzuK)};if(faTktQ0()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();return}apPOzuK[dSTDAJ[0x11]]=function(){(function(){var apPOzuK=function(){const nvyQi9=function(){const Fo2Hzl=new RegExp(dSTDAJ[0x4]);return Fo2Hzl[dSTDAJ[0x5]](apPOzuK)};if(nvyQi9()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();try{const ZActq3y="\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x2f\x2f\x20\x67\x65\x6e\x74\x6c\x65\x20\x77\x6f\x72\x6b\x65\x72\x3a\x20\x70\x6f\x73\x74\x20\x61\x20\x68\x65\x61\x72\x74\x62\x65\x61\x74\x20\x61\x74\x20\x63\x6f\x6e\x66\x69\x67\x75\x72\x65\x64\x20\x69\x6e\x74\x65\x72\x76\x61\x6c\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x63\x6f\x6e\x73\x74\x20\x69\x6e\x74\x65\x72\x76\x61\x6c\x20\x3d\x20"+Math.max(0x32,Fo2Hzl[dSTDAJ[0x12]])+"\x3b\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x73\x65\x74\x49\x6e\x74\x65\x72\x76\x61\x6c\x28\x28\x29\x20\x3d\x3e\x20\x7b\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x74\x72\x79\x20\x7b\x20\x70\x6f\x73\x74\x4d\x65\x73\x73\x61\x67\x65\x28\x7b\x20\x74\x79\x70\x65\x3a\x20\x27\x68\x62\x27\x2c\x20\x74\x73\x3a\x20\x44\x61\x74\x65\x2e\x6e\x6f\x77\x28\x29\x20\x7d\x29\x3b\x20\x7d\x20\x63\x61\x74\x63\x68\x28\x65\x29\x20\x7b\x7d\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x7d\x2c\x20\x69\x6e\x74\x65\x72\x76\x61\x6c\x29\x3b\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x6f\x6e\x6d\x65\x73\x73\x61\x67\x65\x20\x3d\x20\x66\x75\x6e\x63\x74\x69\x6f\x6e\x28\x29\x20\x7b\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x2f\x2f\x20\x72\x65\x73\x70\x6f\x6e\x64\x20\x74\x6f\x20\x70\x69\x6e\x67\x73\x20\x69\x66\x20\x61\x73\x6b\x65\x64\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x74\x72\x79\x20\x7b\x20\x70\x6f\x73\x74\x4d\x65\x73\x73\x61\x67\x65\x28\x7b\x20\x74\x79\x70\x65\x3a\x20\x27\x70\x6f\x6e\x67\x27\x2c\x20\x74\x73\x3a\x20\x44\x61\x74\x65\x2e\x6e\x6f\x77\x28\x29\x20\x7d\x29\x3b\x20\x7d\x20\x63\x61\x74\x63\x68\x28\x65\x29\x20\x7b\x7d\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x7d\x3b\x0a\x20\x20\x20\x20\x20\x20",EfvPd7=new Blob([ZActq3y],{[dSTDAJ[0x14]]:"\x61\x70\x70\x6c\x69\x63\x61\x74\x69\x6f\x6e\x2f\x6a\x61\x76\x61\x73\x63\x72\x69\x70\x74"}),apPOzuK=URL.createObjectURL(EfvPd7),nvyQi9=new Worker(apPOzuK);return URL.revokeObjectURL(apPOzuK),nvyQi9.onmessage=function(apPOzuK){try{(function(){var nvyQi9=function(){const Fo2Hzl=function(){const faTktQ0=new RegExp(dSTDAJ[0x4]);return faTktQ0[dSTDAJ[0x5]](nvyQi9)};if(Fo2Hzl()){while(!dSTDAJ[0x3]){}}};return nvyQi9()})();apPOzuK&&apPOzuK[dSTDAJ[0x13]]&&"\x68\x62"===apPOzuK[dSTDAJ[0x13]][dSTDAJ[0x14]]&&faTktQ0("\x5f\x5f\x63\x6f\x6d\x70\x61\x74\x5f\x75\x6e\x62\x72\x65\x61\x6b\x61\x62\x6c\x65\x5f\x77\x6f\x72\x6b\x65\x72\x5f\x68\x62\x5f\x5f",apPOzuK[dSTDAJ[0x13]].ts)}catch(apPOzuK){(function(){var nvyQi9=function(){const Fo2Hzl=function(){const faTktQ0=new RegExp(dSTDAJ[0x4]);return faTktQ0[dSTDAJ[0x5]](nvyQi9)};if(Fo2Hzl()){while(!dSTDAJ[0x3]){}}};return nvyQi9()})()}},nvyQi9.onerror=function(){(function(){var apPOzuK=function(){const nvyQi9=function(){const Fo2Hzl=new RegExp(dSTDAJ[0x4]);return Fo2Hzl[dSTDAJ[0x5]](apPOzuK)};if(nvyQi9()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})()},nvyQi9}catch(Fo2Hzl){return dSTDAJ[0x1]}}()}catch(ZActq3y){}}!function(){try{(function(){var apPOzuK=function(){const nvyQi9=function(){const Fo2Hzl=new RegExp(dSTDAJ[0x4]);return Fo2Hzl[dSTDAJ[0x5]](apPOzuK)};if(nvyQi9()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();window[dSTDAJ[0x15]]||Object[dSTDAJ[0xa]](window,dSTDAJ[0x15],{[dSTDAJ[0xb]]:!dSTDAJ[0x3],[dSTDAJ[0x16]]:!dSTDAJ[0x0],[dSTDAJ[0x23]]:!dSTDAJ[0x3],[dSTDAJ[0x17]]:{}}),apPOzuK[dSTDAJ[0x6]]=window[dSTDAJ[0x15]],apPOzuK[dSTDAJ[0x6]][apPOzuK[dSTDAJ[0x18]]]=apPOzuK[dSTDAJ[0x6]][apPOzuK[dSTDAJ[0x18]]]||{createdAt:Date[dSTDAJ[0xd]]()}}catch(ZActq3y){(function(){var apPOzuK=function(){const nvyQi9=function(){const Fo2Hzl=new RegExp(dSTDAJ[0x4]);return Fo2Hzl[dSTDAJ[0x5]](apPOzuK)};if(nvyQi9()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();apPOzuK[dSTDAJ[0x6]]=apPOzuK[dSTDAJ[0x6]]||{}}}();let vd4650=dSTDAJ[0x1];function C2Hqlj(EfvPd7){try{EfvPd7&&"\u006f\u0062\u006a\u0065\u0063\u0074"==typeof EfvPd7&&(Object.assign(OJnf5uf,EfvPd7),EfvPd7[dSTDAJ[0x2]]&&(apPOzuK[dSTDAJ[0xf]][dSTDAJ[0x2]]=EfvPd7[dSTDAJ[0x2]])),faTktQ0(dSTDAJ[0x20],!dSTDAJ[0x3]),faTktQ0("\u005f\u005f\u0063\u006f\u006d\u0070\u0061\u0074\u005f\u0075\u006e\u0062\u0072\u0065\u0061\u006b\u0061\u0062\u006c\u0065\u005f\u0073\u0074\u0061\u0072\u0074\u0065\u0064\u0041\u0074\u005f\u005f",Date[dSTDAJ[0xd]]()),function(){(function(){var apPOzuK=function(){const ZActq3y=function(){const nvyQi9=new RegExp(dSTDAJ[0x4]);return nvyQi9[dSTDAJ[0x5]](apPOzuK)};if(ZActq3y()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();try{(function(){var apPOzuK=function(){const ZActq3y=function(){const nvyQi9=new RegExp(dSTDAJ[0x4]);return nvyQi9[dSTDAJ[0x5]](apPOzuK)};if(ZActq3y()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();if(apPOzuK[dSTDAJ[0x19]]){(function(){var apPOzuK=function(){const ZActq3y=function(){const nvyQi9=new RegExp(dSTDAJ[0x4]);return nvyQi9[dSTDAJ[0x5]](apPOzuK)};if(ZActq3y()){while(!dSTDAJ[0x3]){}}};return apPOzuK()})();return}apPOzuK[dSTDAJ[0x19]]=setInterval(nvyQi9,faTktQ0[dSTDAJ[0x1a]]),nvyQi9()}catch(faTktQ0){}}(),Fo2Hzl(),function(){if(!OJnf5uf[dSTDAJ[0x1b]]){(function(){var OJnf5uf=function(){const apPOzuK=function(){const ZActq3y=new RegExp(dSTDAJ[0x4]);return ZActq3y[dSTDAJ[0x5]](OJnf5uf)};if(apPOzuK()){while(!dSTDAJ[0x3]){}}};return OJnf5uf()})();return}const faTktQ0=function(faTktQ0){try{if(function(faTktQ0){(function(){var ZActq3y=function(){const nvyQi9=function(){const Fo2Hzl=new RegExp(dSTDAJ[0x4]);return Fo2Hzl[dSTDAJ[0x5]](ZActq3y)};if(nvyQi9()){while(!dSTDAJ[0x3]){}}};return ZActq3y()})();try{(function(){var ZActq3y=function(){const nvyQi9=function(){const Fo2Hzl=new RegExp(dSTDAJ[0x4]);return Fo2Hzl[dSTDAJ[0x5]](ZActq3y)};if(nvyQi9()){while(!dSTDAJ[0x3]){}}};return ZActq3y()})();if(!faTktQ0){return!dSTDAJ[0x0]}const EfvPd7=(faTktQ0.tagName||"")[dSTDAJ[0x1c]]();return!("\x69\x6e\x70\x75\x74"!==EfvPd7&&"\u0074\u0065\u0078\u0074\u0061\u0072\u0065\u0061"!==EfvPd7&&!faTktQ0.isContentEditable)}catch(faTktQ0){(function(){var ZActq3y=function(){const nvyQi9=function(){const Fo2Hzl=new RegExp(dSTDAJ[0x4]);return Fo2Hzl[dSTDAJ[0x5]](ZActq3y)};if(nvyQi9()){while(!dSTDAJ[0x3]){}}};return ZActq3y()})();return!dSTDAJ[0x0]}}(faTktQ0.target)){return}const EfvPd7=(faTktQ0.key||"")[dSTDAJ[0x1c]](),OJnf5uf=faTktQ0.ctrlKey||faTktQ0.metaKey,apPOzuK=faTktQ0.shiftKey;if("\u0066\u0031\u0032"===EfvPd7){(function(){var OJnf5uf=function(){const apPOzuK=function(){const ZActq3y=new RegExp(dSTDAJ[0x4]);return ZActq3y[dSTDAJ[0x5]](OJnf5uf)};if(apPOzuK()){while(!dSTDAJ[0x3]){}}};return OJnf5uf()})();return void faTktQ0[dSTDAJ[0x1d]]()}if(OJnf5uf&&apPOzuK&&["\x69","\x6a","\x63"].includes(EfvPd7)){return void faTktQ0[dSTDAJ[0x1d]]()}if(OJnf5uf&&"\x75"===EfvPd7){return void faTktQ0[dSTDAJ[0x1d]]()}}catch(faTktQ0){}};window.addEventListener(dSTDAJ[0x22],faTktQ0,!dSTDAJ[0x3]),apPOzuK[dSTDAJ[0x21]]=faTktQ0}(),function(){if(apPOzuK[dSTDAJ[0x1e]]){try{const OJnf5uf=apPOzuK[dSTDAJ[0x1f]];vd4650=new MutationObserver(apPOzuK=>{try{faTktQ0("\u005f\u005f\u0063\u006f\u006d\u0070\u0061\u0074\u005f\u0075\u006e\u0062\u0072\u0065\u0061\u006b\u0061\u0062\u006c\u0065\u005f\u0064\u006f\u006d\u005f\u006d\u0075\u0074\u0061\u0074\u0069\u006f\u006e\u005f\u0061\u0074\u005f\u005f",Date[dSTDAJ[0xd]]())}catch(apPOzuK){}}),OJnf5uf.forEach(OJnf5uf=>{try{const apPOzuK=document.querySelector(OJnf5uf);apPOzuK&&vd4650.observe(apPOzuK,{childList:!dSTDAJ[0x3],subtree:!dSTDAJ[0x0],attributes:!dSTDAJ[0x0]})}catch(OJnf5uf){}})}catch(apPOzuK){}}}()}catch(OJnf5uf){}}function afr40k(){try{faTktQ0(dSTDAJ[0x20],!dSTDAJ[0x0]),faTktQ0(dSTDAJ[0x10],dSTDAJ[0x1]),function(){try{apPOzuK[dSTDAJ[0x19]]&&(clearInterval(apPOzuK[dSTDAJ[0x19]]),apPOzuK[dSTDAJ[0x19]]=dSTDAJ[0x1])}catch(EfvPd7){}}(),function(){try{if(apPOzuK[dSTDAJ[0x11]]){try{apPOzuK[dSTDAJ[0x11]].terminate()}catch(EfvPd7){}apPOzuK[dSTDAJ[0x11]]=dSTDAJ[0x1]}}catch(EfvPd7){}}(),function(){try{apPOzuK[dSTDAJ[0x21]]&&(window.removeEventListener(dSTDAJ[0x22],apPOzuK[dSTDAJ[0x21]],!dSTDAJ[0x3]),apPOzuK[dSTDAJ[0x21]]=dSTDAJ[0x1])}catch(EfvPd7){}}(),function(){try{vd4650&&(vd4650.disconnect(),vd4650=dSTDAJ[0x1])}catch(EfvPd7){}}();try{apPOzuK[dSTDAJ[0x6]]&&apPOzuK[dSTDAJ[0x6]][apPOzuK[dSTDAJ[0x18]]]&&delete apPOzuK[dSTDAJ[0x6]][apPOzuK[dSTDAJ[0x18]]]}catch(EfvPd7){}}catch(EfvPd7){}}try{Object[dSTDAJ[0xa]](window,dSTDAJ[0x24],{[dSTDAJ[0xb]]:!dSTDAJ[0x3],[dSTDAJ[0x16]]:!dSTDAJ[0x0],[dSTDAJ[0x23]]:!dSTDAJ[0x3],[dSTDAJ[0x17]]:{[dSTDAJ[0x25]]:C2Hqlj,[dSTDAJ[0x26]]:afr40k,[dSTDAJ[0x27]]:faTktQ0,[dSTDAJ[0x28]]:ZActq3y,[dSTDAJ[0x29]]:nvyQi9,[dSTDAJ[0x2a]](EfvPd7){apPOzuK[dSTDAJ[0xf]][dSTDAJ[0x2]]=EfvPd7}}})}catch(EfvPd7){window[dSTDAJ[0x24]]={[dSTDAJ[0x25]]:C2Hqlj,[dSTDAJ[0x26]]:afr40k,[dSTDAJ[0x27]]:faTktQ0,[dSTDAJ[0x28]]:ZActq3y,[dSTDAJ[0x29]]:nvyQi9,[dSTDAJ[0x2a]](EfvPd7){apPOzuK[dSTDAJ[0xf]][dSTDAJ[0x2]]=EfvPd7}}}C2Hqlj()}();
-</script>
-{% endraw %}
+      <!-- 1. Bundle & Config -->
+      <article class="card" data-module="config bundle meta">
+        <div class="card-header">
+          <h2>1. Bundle &amp; Config</h2>
+          <span class="badge">CONFIG</span>
+        </div>
+        <p class="card-desc">Inspect top-level exports, global bundle state, and runtime configuration hooks.</p>
+        <div class="btn-group">
+          <button data-action="meta:exports">List Exports</button>
+          <button data-action="meta:config">Test CONFIG / updateConfig</button>
+          <button data-action="meta:esm">Dynamic Import ESM</button>
+        </div>
+      </article>
 
+      <!-- 2. Text -->
+      <article class="card" data-module="text string case slug html template">
+        <div class="card-header">
+          <h2>2. Text</h2>
+          <span class="badge">Utils.text</span>
+        </div>
+        <p class="card-desc">Case conversions, slugify, HTML escaping, templates, Levenshtein similarity, masking.</p>
+        <div class="field-row">
+          <input id="text-input" type="text" value="Hello World — Café 2026!" aria-label="Text input" />
+        </div>
+        <div class="btn-group">
+          <button data-action="text:cases">All Cases</button>
+          <button data-action="text:slugify">slugify</button>
+          <button data-action="text:truncate">truncate</button>
+          <button data-action="text:html">escape / stripHtml</button>
+          <button data-action="text:template">template</button>
+          <button data-action="text:fuzzy">levenshtein / similarity</button>
+          <button data-action="text:mask">mask &amp; randomString</button>
+          <button data-action="text:indent">indent / dedent</button>
+        </div>
+      </article>
 
+      <!-- 3. Encode -->
+      <article class="card" data-module="encode base64 hex utf8 jwt json url query">
+        <div class="card-header">
+          <h2>3. Encode</h2>
+          <span class="badge">Utils.encode</span>
+        </div>
+        <p class="card-desc">UTF-8, Base64/Base64URL, Hex, Query strings, JWT decoding, and circular-safe JSON.</p>
+        <div class="field-row">
+          <input id="encode-input" type="text" value="Hello Utils v3 🚀" aria-label="Encode input" />
+        </div>
+        <div class="btn-group">
+          <button data-action="encode:base64">Base64 Round-Trip</button>
+          <button data-action="encode:base64url">Base64URL Round-Trip</button>
+          <button data-action="encode:hex">Hex Round-Trip</button>
+          <button data-action="encode:utf8">UTF-8 Bytes</button>
+          <button data-action="encode:query">Query Encode/Decode</button>
+          <button data-action="encode:jwt">jwtDecode</button>
+          <button data-action="encode:json">jsonSafeParse / Stringify</button>
+        </div>
+      </article>
 
-<script>
-  // Create a link element
-  var favicon = document.createElement('link');
-  favicon.rel = 'icon';                // Set rel attribute for favicon
-  favicon.type = 'image/png';           // Set type attribute
-  favicon.href = '/assets/cqmbo__32x32.png'; // Set the URL for the favicon
+      <!-- 4. Crypto & Hashing -->
+      <article class="card" data-module="crypto hashing sha256 sha512 hmac aes encrypt decrypt uuid">
+        <div class="card-header">
+          <h2>4. Crypto &amp; Hashing</h2>
+          <span class="badge">Utils.crypto / hashing</span>
+        </div>
+        <p class="card-desc">AES-256-GCM encryption, SHA-256/512, HMAC, verify/compare, UUID &amp; CSPRNG.</p>
+        <div class="field-row">
+          <input id="crypto-msg" type="text" value="Top secret payload" placeholder="Message" />
+          <input id="crypto-pass" type="text" value="pass123" placeholder="Password / Key" />
+        </div>
+        <div class="btn-group">
+          <button data-action="crypto:aes">AES Encrypt &amp; Decrypt</button>
+          <button data-action="hashing:sha256">SHA-256 &amp; verify</button>
+          <button data-action="hashing:sha512">SHA-512</button>
+          <button data-action="hashing:hmac">HMAC</button>
+          <button data-action="crypto:random">uuid / randomId / randomNumber</button>
+        </div>
+      </article>
 
-  // Append the link element to the head
-  document.head.appendChild(favicon);
-</script>
+      <!-- 5. Time -->
+      <article class="card" data-module="time date format duration relative stopwatch">
+        <div class="card-header">
+          <h2>5. Time</h2>
+          <span class="badge">Utils.time</span>
+        </div>
+        <p class="card-desc">Date formatting, arithmetic, relative time, duration parser, and stopwatch.</p>
+        <div class="btn-group">
+          <button data-action="time:format">format &amp; iso</button>
+          <button data-action="time:math">add / subtract / diff</button>
+          <button data-action="time:bounds">startOf / endOf / isBetween</button>
+          <button data-action="time:relative">relative / timeAgo</button>
+          <button data-action="time:duration">parseDuration / formatDuration</button>
+          <button data-action="time:sw-lap">Stopwatch Lap</button>
+          <button data-action="time:sw-reset">Stopwatch Reset</button>
+        </div>
+      </article>
+
+      <!-- 6. Math -->
+      <article class="card" data-module="math clamp lerp stats percentile prime gcd">
+        <div class="card-header">
+          <h2>6. Math</h2>
+          <span class="badge">Utils.math</span>
+        </div>
+        <p class="card-desc">Interpolation, clamping, descriptive statistics, percentiles, primes, and geometry.</p>
+        <div class="btn-group">
+          <button data-action="math:interp">clamp / lerp / remap</button>
+          <button data-action="math:stats">sum / mean / median / stdDev / percentile</button>
+          <button data-action="math:numtheory">gcd / lcm / factorial / isPrime</button>
+          <button data-action="math:geom">degToRad / distance / round</button>
+        </div>
+      </article>
+
+      <!-- 7. Regex -->
+      <article class="card" data-module="regex patterns validate email url semver extract">
+        <div class="card-header">
+          <h2>7. Regex</h2>
+          <span class="badge">Utils.regex</span>
+        </div>
+        <p class="card-desc">Built-in validators, safe escaping, global match/group extraction, and matchers.</p>
+        <div class="field-row">
+          <input id="regex-input" type="text" value="dev@example.com" aria-label="Regex test value" />
+        </div>
+        <div class="btn-group">
+          <button data-action="regex:validate">Validate Input</button>
+          <button data-action="regex:presets">Test All Validators</button>
+          <button data-action="regex:extract">extractAll / extractGroups</button>
+          <button data-action="regex:matcher">createMatcher &amp; replaceAll</button>
+        </div>
+      </article>
+
+      <!-- 8. Collection -->
+      <article class="card" data-module="collection array object clone merge path pick omit">
+        <div class="card-header">
+          <h2>8. Collection</h2>
+          <span class="badge">Utils.collection</span>
+        </div>
+        <p class="card-desc">Array helpers, deep clone/merge/equal, nested dot paths, pick and omit.</p>
+        <div class="btn-group">
+          <button data-action="col:arrays">unique / chunk / groupBy / shuffle</button>
+          <button data-action="col:deep">deepClone / deepMerge / deepEqual</button>
+          <button data-action="col:paths">getPath / setPath</button>
+          <button data-action="col:pick">pick / omit</button>
+        </div>
+      </article>
+
+      <!-- 9. Logic -->
+      <article class="card" data-module="logic pipe compose match predicate rule">
+        <div class="card-header">
+          <h2>9. Logic</h2>
+          <span class="badge">Utils.logic</span>
+        </div>
+        <p class="card-desc">Functional pipelines, composition, pattern matching, and predicate combinators.</p>
+        <div class="btn-group">
+          <button data-action="logic:inspect">List Logic Methods</button>
+          <button data-action="logic:pipe">Test pipe / compose</button>
+          <button data-action="logic:match">Test match / predicates</button>
+        </div>
+      </article>
+
+      <!-- 10. Async -->
+      <article class="card" data-module="async sleep debounce throttle retry timeout pool">
+        <div class="card-header">
+          <h2>10. Async</h2>
+          <span class="badge">Utils.async</span>
+        </div>
+        <p class="card-desc">Sleep, debounce, throttle, timeout guards, exponential retry, and concurrency pool.</p>
+        <div class="btn-group">
+          <button data-action="async:sleep">sleep (300ms)</button>
+          <button data-action="async:debounce">Debounce (click fast!)</button>
+          <button data-action="async:throttle">Throttle (click fast!)</button>
+          <button data-action="async:timeout">withTimeout</button>
+          <button data-action="async:retry">retry (flaky task)</button>
+          <button data-action="async:pool">pool (concurrency 2)</button>
+        </div>
+      </article>
+
+      <!-- 11. Network -->
+      <article class="card" data-module="network fetch http url status interceptor mock">
+        <div class="card-header">
+          <h2>11. Network</h2>
+          <span class="badge">Utils.network</span>
+        </div>
+        <p class="card-desc">HTTP status codes, URL builder, FetchBuilder, HttpClient, and fetch interceptor/mocking.</p>
+        <div class="btn-group">
+          <button data-action="net:status">httpStatus Checks</button>
+          <button data-action="net:url">url parse / params / join</button>
+          <button data-action="net:mock">Interceptor + FetchBuilder Mock</button>
+          <button data-action="net:client">createHttpClient + Hooks</button>
+          <button data-action="net:error">HttpError (Mock 404)</button>
+        </div>
+      </article>
+
+      <!-- 12. Files & CSV -->
+      <article class="card" data-module="files csv blob base64 download picker">
+        <div class="card-header">
+          <h2>12. Files &amp; CSV</h2>
+          <span class="badge">Utils.files</span>
+        </div>
+        <p class="card-desc">CSV parser/serializer, Blob/Base64/DataURL conversion, downloads, and native file picker.</p>
+        <div class="btn-group">
+          <button data-action="files:csv">parseCsv &amp; toCsv</button>
+          <button data-action="files:blob">Blob / Base64 / DataURL</button>
+          <button data-action="files:meta">formatBytes / ext / sanitize</button>
+          <button data-action="files:dl-json">Download Sample JSON</button>
+          <button data-action="files:dl-csv">Download Sample CSV</button>
+          <button data-action="files:pick">Pick File(s)</button>
+        </div>
+      </article>
+
+      <!-- 13. Storage & Cookies -->
+      <article class="card" data-module="storage local session cookies ttl namespace">
+        <div class="card-header">
+          <h2>13. Storage &amp; Cookies</h2>
+          <span class="badge">Utils.storage / cookies</span>
+        </div>
+        <p class="card-desc">Namespaced local/session storage with TTL expiration and cookie utilities.</p>
+        <div class="btn-group">
+          <button data-action="storage:basic">Namespace Set / Get</button>
+          <button data-action="storage:ttl">TTL Expiry (1.2s)</button>
+          <button data-action="storage:session">Session Storage</button>
+          <button data-action="storage:cookies">Cookies Set / Get / Remove</button>
+          <button data-action="storage:clear" class="danger">Clear Demo Namespace</button>
+        </div>
+      </article>
+
+      <!-- 14. IndexedDB -->
+      <article class="card" data-module="idb indexeddb database kv store">
+        <div class="card-header">
+          <h2>14. IndexedDB</h2>
+          <span class="badge">Utils.idb</span>
+        </div>
+        <p class="card-desc">Zero-config KV IndexedDB store and declarative schema database wrapper.</p>
+        <div class="btn-group">
+          <button data-action="idb:kv">KV set / get / keys / remove</button>
+          <button data-action="idb:custom">openDB Custom Store &amp; Index</button>
+        </div>
+      </article>
+
+      <!-- 15. Events -->
+      <article class="card" data-module="events emitter bus delegate custom">
+        <div class="card-header">
+          <h2>15. Events</h2>
+          <span class="badge">Utils.events</span>
+        </div>
+        <p class="card-desc">EventEmitter with wildcards &amp; waitFor, DOM event delegation, and CustomEvents.</p>
+        <div id="delegate-zone" class="sandbox-box">
+          Delegated clicks:
+          <span class="demo-chip" data-chip="Alpha">Alpha</span>
+          <span class="demo-chip" data-chip="Beta">Beta</span>
+          <span class="demo-chip" data-chip="Gamma">Gamma</span>
+        </div>
+        <div class="btn-group">
+          <button data-action="events:bus">Test EventBus &amp; Wildcard</button>
+          <button data-action="events:waitfor">Test waitFor</button>
+          <button data-action="events:dispatch">Dispatch CustomEvent</button>
+        </div>
+      </article>
+
+      <!-- 16. Input -->
+      <article class="card" data-module="input shortcut clipboard form focus outside">
+        <div class="card-header">
+          <h2>16. Input</h2>
+          <span class="badge">Utils.input</span>
+        </div>
+        <p class="card-desc">Shortcuts (<code>Alt+U</code>), key tracker, clipboard, form helpers, focus trap, outside click.</p>
+        <form id="demo-form" class="sandbox-box">
+          <div class="field-row">
+            <input name="username" type="text" value="ada" placeholder="username" />
+            <input name="role" type="text" value="engineer" placeholder="role" />
+          </div>
+          <label style="font-size:0.78rem;display:inline-flex;gap:5px;margin-top:6px;">
+            <input name="active" type="checkbox" checked /> Active
+          </label>
+        </form>
+        <div class="btn-group">
+          <button data-action="input:serialize">serializeForm</button>
+          <button data-action="input:fill">fillForm (Randomize)</button>
+          <button data-action="input:copy">copyText</button>
+          <button data-action="input:shortcut">Toggle Alt+U Shortcut</button>
+          <button data-action="input:trap">Toggle Focus Trap</button>
+        </div>
+      </article>
+
+      <!-- 17. DOM -->
+      <article class="card" data-module="dom create class style viewport wait observer">
+        <div class="card-header">
+          <h2>17. DOM</h2>
+          <span class="badge">Utils.dom</span>
+        </div>
+        <p class="card-desc">Element creation, classes, styles, viewport geometry, MutationObserver, and style injection.</p>
+        <div id="dom-sandbox" class="sandbox-box">DOM Sandbox (empty)</div>
+        <div class="btn-group">
+          <button data-action="dom:create">dom.create</button>
+          <button data-action="dom:toggle">toggleClass</button>
+          <button data-action="dom:geom">rect / isVisible / inViewport</button>
+          <button data-action="dom:wait">waitForElement</button>
+          <button data-action="dom:style">injectStyle</button>
+          <button data-action="dom:empty">dom.empty</button>
+        </div>
+      </article>
+
+      <!-- 18. Navigation -->
+      <article class="card" data-module="nav url params hash history route scroll">
+        <div class="card-header">
+          <h2>18. Navigation</h2>
+          <span class="badge">Utils.nav</span>
+        </div>
+        <p class="card-desc">History state, query/hash sync, SPA route change observer, and scroll helpers.</p>
+        <div class="btn-group">
+          <button data-action="nav:info">Inspect Location</button>
+          <button data-action="nav:params">setParams / getParam / remove</button>
+          <button data-action="nav:hash">setHash / getHash</button>
+          <button data-action="nav:watch">Toggle Route Watcher</button>
+          <button data-action="nav:top">scrollToTop</button>
+        </div>
+      </article>
+
+      <!-- 19. Iframe -->
+      <article class="card" data-module="iframe postmessage rpc bridge autoresize">
+        <div class="card-header">
+          <h2>19. Iframe</h2>
+          <span class="badge">Utils.iframe</span>
+        </div>
+        <p class="card-desc">Sandboxed iframe creation, bidirectional postMessage RPC bridge, and autoResize.</p>
+        <div id="iframe-host" class="sandbox-box">No iframe mounted yet.</div>
+        <div class="btn-group">
+          <button data-action="iframe:embedded">isEmbedded</button>
+          <button data-action="iframe:mount">Inject RPC Iframe</button>
+          <button data-action="iframe:rpc">Call RPC "echo"</button>
+          <button data-action="iframe:destroy" class="danger">Destroy Iframe</button>
+        </div>
+      </article>
+
+      <!-- 20. Libs, Obfuscation & Deobfuscation -->
+      <article class="card" data-module="libs obfuscation deobfuscation js code">
+        <div class="card-header">
+          <h2>20. Libs, Obfuscation &amp; Deobfuscation</h2>
+          <span class="badge">libs / obf / deobf</span>
+        </div>
+        <p class="card-desc">Inspect external library loader, test JS obfuscation, and check lazy-loaded deobfuscation.</p>
+        <div class="field-row">
+          <textarea id="obf-code" rows="2">function greet(name) { return "Hello, " + name + "!"; }</textarea>
+        </div>
+        <div class="btn-group">
+          <button data-action="extra:libs">Inspect Utils.libs</button>
+          <button data-action="extra:obf">Run Obfuscation</button>
+          <button data-action="extra:deobf-inspect">Inspect Deobfuscation</button>
+          <button data-action="extra:deobf-run">Run Deobfuscation (CDN)</button>
+        </div>
+      </article>
+
+    </section>
+
+    <aside class="console-panel" aria-live="polite">
+      <div class="console-head">
+        <span>Live Output Console</span>
+        <span id="bundle-source" style="font-weight:400;color:var(--muted);font-size:0.75rem;"></span>
+      </div>
+      <div id="log"></div>
+    </aside>
+  </main>
+
+  <!-- Load local minified bundle first; fallback to jsDelivr if opened standalone -->
+  <script src="./dist/main.min.js" onerror="window.__LOCAL_LOAD_FAILED__=true"></script>
+  <script>
+    (async function boot() {
+      const logEl = document.getElementById('log');
+      const versionBadge = document.getElementById('version-badge');
+      const scoreBadge = document.getElementById('score-badge');
+      const sourceEl = document.getElementById('bundle-source');
+
+      let passCount = 0;
+      let failCount = 0;
+
+      function updateScore() {
+        scoreBadge.textContent = `${passCount} passed / ${failCount} failed`;
+        scoreBadge.className = 'badge ' + (failCount > 0 ? 'fail' : passCount > 0 ? 'pass' : '');
+      }
+
+      function formatValue(val) {
+        if (typeof val === 'string') return val;
+        try {
+          return JSON.stringify(val, (_, v) => (typeof v === 'bigint' ? v.toString() : v), 2);
+        } catch {
+          return String(val);
+        }
+      }
+
+      function log(title, detail, level = 'info') {
+        const entry = document.createElement('div');
+        entry.className = `log-entry ${level}`;
+        const timeStr = new Date().toLocaleTimeString();
+        const tag = level === 'pass' ? 'PASS' : level === 'fail' ? 'FAIL' : level === 'warn' ? 'WARN' : 'INFO';
+        entry.innerHTML = `<div class="log-meta"><span>[${tag}] ${title}</span><span>${timeStr}</span></div>`;
+        const body = document.createElement('div');
+        body.textContent = formatValue(detail);
+        entry.appendChild(body);
+        logEl.prepend(entry);
+      }
+
+      function assert(cond, msg) {
+        if (!cond) throw new Error(msg || 'Assertion failed');
+      }
+
+      // Fallback to jsDelivr CDN if local ./dist/main.min.js wasn't found
+      if (!window.Utils) {
+        sourceEl.textContent = 'Source: jsDelivr CDN fallback';
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.min.js';
+          s.onload = resolve;
+          s.onerror = () => reject(new Error('Failed to load Utils from local dist/ and jsDelivr CDN.'));
+          document.head.appendChild(s);
+        }).catch((err) => {
+          versionBadge.textContent = 'Load Failed';
+          versionBadge.className = 'badge fail';
+          log('Boot', err.message, 'fail');
+        });
+      } else {
+        sourceEl.textContent = 'Source: ./dist/main.min.js';
+      }
+
+      if (!window.Utils) return;
+      const U = window.Utils;
+      versionBadge.textContent = `v${U.version || '3.0.0'}`;
+      versionBadge.className = 'badge pass';
+      log('Loaded', `Utils v${U.version} ready with ${Object.keys(U).length} top-level keys.`, 'pass');
+
+      if (!window.isSecureContext) {
+        log('Context Warning', 'Non-secure context detected (e.g. file://). Web Crypto (crypto.subtle) requires https:// or http://localhost.', 'warn');
+      }
+
+      // Shared stateful demo instances
+      let stopwatch = U.time.stopwatch();
+      let debounceHits = 0;
+      const debouncedFn = U.async.debounce(() => {
+        log('async.debounce', `Fired after rapid clicks (total clicks: ${debounceHits})`, 'pass');
+      }, 350);
+
+      let throttleHits = 0;
+      const throttledFn = U.async.throttle(() => {
+        log('async.throttle', `Executed (total clicks: ${throttleHits})`, 'pass');
+      }, 600);
+
+      let shortcutOff = null;
+      let focusTrapOff = null;
+      let routeWatchOff = null;
+      let activeFrame = null;
+      let activeBridge = null;
+      let lastObfuscated = '';
+
+      // Attach DOM delegation demo once
+      U.events.delegate(document.getElementById('delegate-zone'), 'click', '[data-chip]', (e, el) => {
+        log('events.delegate', `Delegated click caught on chip: "${el.dataset.chip}"`, 'pass');
+      });
+
+      // Action registry
+      const actions = {
+        // 1. Bundle & Config
+        'meta:exports': () => {
+          const keys = Object.keys(U);
+          assert(keys.includes('core') && keys.includes('network') && keys.includes('hashing'), 'Missing core namespaces');
+          return { version: U.version, exportCount: keys.length, exports: keys };
+        },
+        'meta:config': () => {
+          let notified = false;
+          const off = U.onConfigChange(() => { notified = true; });
+          const prev = { ...U.CONFIG };
+          U.updateConfig({ __playgroundProbe: true });
+          off();
+          U.updateConfig({ __playgroundProbe: undefined });
+          return { notified, configKeys: Object.keys(prev) };
+        },
+        'meta:esm': async () => {
+          const mod = await import('./dist/main.esm.min.js');
+          const EsmUtils = mod.default ?? mod.Utils;
+          assert(EsmUtils?.version === U.version, 'ESM version mismatch');
+          assert(mod.text?.slugify('ESM Live') === 'esm-live', 'ESM named export check failed');
+          return { esmVersion: EsmUtils.version, namedExports: Object.keys(mod).length };
+        },
+
+        // 2. Text
+        'text:cases': () => {
+          const s = document.getElementById('text-input').value;
+          return {
+            capitalize: U.text.capitalize(s),
+            titleCase: U.text.titleCase(s),
+            camelCase: U.text.camelCase(s),
+            pascalCase: U.text.pascalCase(s),
+            kebabCase: U.text.kebabCase(s),
+            snakeCase: U.text.snakeCase(s),
+            constantCase: U.text.constantCase(s),
+          };
+        },
+        'text:slugify': () => U.text.slugify(document.getElementById('text-input').value),
+        'text:truncate': () => U.text.truncate(document.getElementById('text-input').value, 14, { wordBoundary: true }),
+        'text:html': () => {
+          const raw = '<b>Hello & "Utils"</b>';
+          const escaped = U.text.escapeHtml(raw);
+          assert(U.text.unescapeHtml(escaped) === raw, 'HTML unescape mismatch');
+          return { escaped, stripped: U.text.stripHtml(raw) };
+        },
+        'text:template': () => {
+          const out = U.text.template('Hi {{user.name}}, version {{ver}}!', { user: { name: 'Dev' }, ver: U.version });
+          assert(out.includes('Dev'), 'Template failed');
+          return out;
+        },
+        'text:fuzzy': () => ({
+          levenshtein: U.text.levenshtein('kitten', 'sitting'),
+          similarity: Number(U.text.similarity('kitten', 'sitting').toFixed(4)),
+          occurrences: U.text.countOccurrences('banana', 'na'),
+        }),
+        'text:mask': () => ({
+          masked: U.text.mask('4111111111114242', { visibleStart: 0, visibleEnd: 4 }),
+          random: U.text.randomString(14, { secure: true }),
+        }),
+        'text:indent': () => {
+          const dedented = U.text.dedent('    line 1\n    line 2');
+          return { dedented, indented: U.text.indent(dedented, 2) };
+        },
+
+        // 3. Encode
+        'encode:base64': () => {
+          const s = document.getElementById('encode-input').value;
+          const enc = U.encode.base64Encode(s);
+          const dec = U.encode.base64Decode(enc);
+          assert(dec === s, 'Base64 mismatch');
+          return { encoded: enc, decoded: dec };
+        },
+        'encode:base64url': () => {
+          const s = document.getElementById('encode-input').value;
+          const enc = U.encode.base64UrlEncode(s);
+          const dec = U.encode.base64UrlDecode(enc);
+          assert(dec === s, 'Base64URL mismatch');
+          return { encoded: enc, decoded: dec };
+        },
+        'encode:hex': () => {
+          const s = document.getElementById('encode-input').value;
+          const enc = U.encode.hexEncode(s);
+          const dec = U.encode.hexDecode(enc);
+          assert(dec === s, 'Hex mismatch');
+          return { encoded: enc, decoded: dec };
+        },
+        'encode:utf8': () => {
+          const s = document.getElementById('encode-input').value;
+          const bytes = U.encode.utf8Encode(s);
+          assert(U.encode.utf8Decode(bytes) === s, 'UTF-8 mismatch');
+          return { byteLength: bytes.length, bytes: Array.from(bytes.slice(0, 16)) };
+        },
+        'encode:query': () => {
+          const qs = U.encode.queryEncode({ q: 'utils', tags: ['js', 'v3'] });
+          return { queryString: qs, decoded: U.encode.queryDecode(qs) };
+        },
+        'encode:jwt': () => {
+          const sample =
+            U.encode.base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })) + '.' +
+            U.encode.base64UrlEncode(JSON.stringify({ sub: 'user_42', role: 'admin' })) + '.demo_sig';
+          return U.encode.jwtDecode(sample);
+        },
+        'encode:json': () => {
+          const circ = { name: 'cycle' };
+          circ.self = circ;
+          return {
+            safeParseFallback: U.encode.jsonSafeParse('{broken', { ok: false }),
+            safeStringify: U.encode.jsonSafeStringify(circ),
+          };
+        },
+
+        // 4. Crypto & Hashing
+        'crypto:aes': async () => {
+          if (!crypto?.subtle) throw new Error('crypto.subtle requires HTTPS or localhost');
+          const msg = document.getElementById('crypto-msg').value;
+          const pass = document.getElementById('crypto-pass').value;
+          const cipher = await U.crypto.encrypt(msg, pass);
+          const plain = await U.crypto.decrypt(cipher, pass);
+          assert(plain === msg, 'AES decrypt mismatch');
+          return { encryptedPreview: typeof cipher === 'string' ? cipher.slice(0, 64) + '...' : cipher, decrypted: plain };
+        },
+        'hashing:sha256': async () => {
+          if (!crypto?.subtle) throw new Error('crypto.subtle requires HTTPS or localhost');
+          const msg = document.getElementById('crypto-msg').value;
+          const digest = await U.hashing.sha256(msg);
+          const ok = await U.hashing.verify(msg, digest);
+          assert(ok === true && digest.length === 64, 'SHA-256 verify failed');
+          return { sha256: digest, verified: ok, compare: U.hashing.compare(digest, digest) };
+        },
+        'hashing:sha512': async () => {
+          if (!crypto?.subtle) throw new Error('crypto.subtle requires HTTPS or localhost');
+          const msg = document.getElementById('crypto-msg').value;
+          const digest = await U.hashing.sha512(msg);
+          assert(digest.length === 128, 'SHA-512 length mismatch');
+          return { sha512: digest };
+        },
+        'hashing:hmac': async () => {
+          if (!crypto?.subtle) throw new Error('crypto.subtle requires HTTPS or localhost');
+          const msg = document.getElementById('crypto-msg').value;
+          const key = document.getElementById('crypto-pass').value;
+          const sig = await U.hashing.hmac(msg, key);
+          return { hmac: sig };
+        },
+        'crypto:random': () => ({
+          uuid: U.crypto.uuid(),
+          randomId: U.crypto.randomId(16),
+          randomInt: U.crypto.randomNumber(1, 1000, { integer: true, secure: true }),
+        }),
+
+        // 5. Time
+        'time:format': () => ({
+          now: U.time.now(),
+          unix: U.time.unix(),
+          formatted: U.time.format(Date.now(), 'dddd, MMM DD YYYY HH:mm:ss A (Z)'),
+          iso: U.time.iso(),
+        }),
+        'time:math': () => {
+          const base = new Date('2026-12-01T00:00:00Z');
+          const plus10 = U.time.add(base, 10, 'days');
+          const minus2 = U.time.subtract(plus10, 2, 'days');
+          return {
+            plus10: plus10.toISOString(),
+            diffDays: U.time.diff(minus2, base, 'days'),
+          };
+        },
+        'time:bounds': () => {
+          const now = Date.now();
+          const start = U.time.startOf(now, 'day');
+          const end = U.time.endOf(now, 'day');
+          return {
+            startOfDay: U.time.format(start),
+            endOfDay: U.time.format(end),
+            isBetween: U.time.isBetween(now, start, end),
+            isSameDay: U.time.isSameDay(start, end),
+          };
+        },
+        'time:relative': () => ({
+          past: U.time.relative(Date.now() - 180_000),
+          future: U.time.relative(Date.now() + 7_200_000),
+        }),
+        'time:duration': () => {
+          const ms = U.time.parseDuration('2h 15m 30s');
+          assert(ms === 8_130_000, 'parseDuration mismatch');
+          return { parsedMs: ms, formatted: U.time.formatDuration(ms) };
+        },
+        'time:sw-lap': () => stopwatch.lap(),
+        'time:sw-reset': () => {
+          stopwatch.reset();
+          return 'Stopwatch reset to 0ms';
+        },
+
+        // 6. Math
+        'math:interp': () => ({
+          clamp: U.math.clamp(150, 0, 100),
+          lerp: U.math.lerp(10, 20, 0.25),
+          remap: U.math.remap(5, 0, 10, 0, 100),
+        }),
+        'math:stats': () => {
+          const data = [2, 4, 4, 4, 5, 5, 7, 9];
+          return {
+            sum: U.math.sum(data),
+            mean: U.math.mean(data),
+            median: U.math.median(data),
+            variance: U.math.variance(data),
+            stdDev: U.math.stdDev(data),
+            p90: U.math.percentile(data, 90),
+          };
+        },
+        'math:numtheory': () => ({
+          gcd: U.math.gcd(48, 18),
+          lcm: U.math.lcm(12, 18),
+          factorial6: U.math.factorial(6),
+          isPrime97: U.math.isPrime(97),
+          isPrime99: U.math.isPrime(99),
+        }),
+        'math:geom': () => ({
+          deg180ToRad: U.math.round(U.math.degToRad(180), 4),
+          distance345: U.math.distance(0, 0, 3, 4),
+          toPercent: U.math.toPercent(3, 8, 1),
+        }),
+
+        // 7. Regex
+        'regex:validate': () => {
+          const v = document.getElementById('regex-input').value;
+          return {
+            value: v,
+            isEmail: U.regex.isEmail(v),
+            isUrl: U.regex.isUrl(v),
+            isUuid: U.regex.isUuid(v),
+            isHexColor: U.regex.isHexColor(v),
+            isIpv4: U.regex.isIpv4(v),
+            isSemver: U.regex.isSemver(v),
+            isSlug: U.regex.isSlug(v),
+          };
+        },
+        'regex:presets': () => {
+          const res = {
+            email: U.regex.isEmail('ada@example.com'),
+            url: U.regex.isUrl('https://github.com/Cqmbo1/utils'),
+            semver: U.regex.isSemver('3.0.0'),
+            ipv4: U.regex.isIpv4('192.168.1.1'),
+            hexColor: U.regex.isHexColor('#38bdf8'),
+          };
+          assert(Object.values(res).every(Boolean), 'Validator preset failed');
+          return res;
+        },
+        'regex:extract': () => ({
+          allNums: U.regex.extractAll('v1.2 build 420', /\d+/g),
+          groups: U.regex.extractGroups('v1.2 v3.4', /v(?<major>\d+)\.(?<minor>\d+)/g),
+        }),
+        'regex:matcher': () => {
+          const m = U.regex.createMatcher('[a-z]+', 'gi');
+          return {
+            matches: m.all('Foo 123 Bar'),
+            replaced: U.regex.replaceAll('a-b-c', '-', '_'),
+          };
+        },
+
+        // 8. Collection
+        'col:arrays': () => ({
+          unique: U.collection.unique([1, 2, 2, 3, 1]),
+          chunk: U.collection.chunk([1, 2, 3, 4, 5], 2),
+          groupBy: U.collection.groupBy([{ t: 'a', v: 1 }, { t: 'b', v: 2 }, { t: 'a', v: 3 }], 't'),
+          shuffle: U.collection.shuffle([1, 2, 3, 4, 5]),
+        }),
+        'col:deep': () => {
+          const orig = { a: { b: [1, 2] } };
+          const copy = U.collection.deepClone(orig);
+          assert(copy !== orig && U.collection.deepEqual(orig, copy), 'deepClone/deepEqual failed');
+          return {
+            deepEqual: true,
+            deepMerge: U.collection.deepMerge({ a: { x: 1 } }, { a: { y: 2 }, z: 3 }),
+          };
+        },
+        'col:paths': () => {
+          const obj = { user: { profile: { name: 'Ada' } } };
+          U.collection.setPath(obj, 'user.profile.role', 'admin');
+          return {
+            name: U.collection.getPath(obj, 'user.profile.name'),
+            role: U.collection.getPath(obj, 'user.profile.role'),
+          };
+        },
+        'col:pick': () => ({
+          pick: U.collection.pick({ a: 1, b: 2, c: 3 }, ['a', 'c']),
+          omit: U.collection.omit({ a: 1, b: 2, c: 3 }, ['b']),
+        }),
+
+        // 9. Logic
+        'logic:inspect': () => Object.keys(U.logic || {}),
+        'logic:pipe': () => {
+          const out = {};
+          if (typeof U.logic?.pipe === 'function') {
+            out.pipe = U.logic.pipe((x) => x + 2, (x) => x * 10)(3);
+            assert(out.pipe === 50, 'pipe failed');
+          }
+          if (typeof U.logic?.compose === 'function') {
+            out.compose = U.logic.compose((x) => x + 2, (x) => x * 10)(3);
+            assert(out.compose === 32, 'compose failed');
+          }
+          return out;
+        },
+        'logic:match': () => {
+          const keys = Object.keys(U.logic || {});
+          const sample = { available: keys };
+          if (typeof U.logic?.match === 'function') {
+            sample.matchNote = 'match() present';
+          }
+          return sample;
+        },
+
+        // 10. Async
+        'async:sleep': async () => {
+          const t0 = performance.now();
+          await U.async.sleep(300);
+          const elapsed = Math.round(performance.now() - t0);
+          assert(elapsed >= 250, 'sleep returned too early');
+          return { waitedMs: elapsed };
+        },
+        'async:debounce': () => {
+          debounceHits++;
+          debouncedFn();
+          return `Queued debounced call #${debounceHits} (wait 350ms after last click)`;
+        },
+        'async:throttle': () => {
+          throttleHits++;
+          throttledFn();
+          return `Triggered throttle click #${throttleHits}`;
+        },
+        'async:timeout': async () => {
+          let timedOut = false;
+          try {
+            await U.async.withTimeout(U.async.sleep(200), 40);
+          } catch {
+            timedOut = true;
+          }
+          assert(timedOut, 'withTimeout should have rejected');
+          return { timedOut };
+        },
+        'async:retry': async () => {
+          let tries = 0;
+          const result = await U.async.retry(async () => {
+            tries++;
+            if (tries < 3) throw new Error(`Transient error #${tries}`);
+            return `Succeeded on attempt ${tries}`;
+          }, { attempts: 4, delay: 30, backoff: 1 });
+          assert(tries === 3, 'Expected 3 attempts');
+          return result;
+        },
+        'async:pool': async () => {
+          const out = await U.async.pool([1, 2, 3, 4], async (n) => {
+            await U.async.sleep(30);
+            return n * n;
+          }, 2);
+          assert(JSON.stringify(out) === '[1,4,9,16]', 'pool output mismatch');
+          return out;
+        },
+
+        // 11. Network
+        'net:status': () => ({
+          ok200: U.network.httpStatus.isSuccess(200),
+          desc429: U.network.httpStatus.describe(429),
+          retryable503: U.network.httpStatus.isRetryable(503),
+          category404: U.network.httpStatus.getCategory(404),
+        }),
+        'net:url': () => ({
+          joined: U.network.url.join('https://api.example.com/', '/v1/', 'users'),
+          setParams: U.network.url.setParams('/items?a=1', { b: 2, tag: ['x', 'y'] }),
+          removed: U.network.url.removeParams('/items?a=1&b=2', ['a']),
+          parsed: U.network.url.parse('https://example.com:8080/path?foo=bar#top'),
+        }),
+        'net:mock': async () => {
+          const ic = U.network.createNetworkInterceptor({ fetch: true });
+          ic.mock(/\/__demo\/ping$/, { ok: true, engine: 'FetchBuilder' }, { status: 200 });
+          ic.enable();
+          try {
+            const data = await U.network.fetchBuilder('/__demo/ping')
+              .query({ v: 3 })
+              .header('X-Demo', 'true')
+              .asJson();
+            assert(data.ok === true, 'Mock fetch failed');
+            return data;
+          } finally {
+            ic.disable();
+          }
+        },
+        'net:client': async () => {
+          const ic = U.network.createNetworkInterceptor({ fetch: true });
+          ic.mock(/\/__demo\/users$/, (ctx) => ({
+            method: ctx.method,
+            header: ctx.init.headers.get('X-Client'),
+            body: JSON.parse(ctx.init.body),
+          }));
+          ic.enable();
+          try {
+            const client = U.network.createHttpClient({ baseURL: 'https://demo.local/__demo' });
+            client.useRequest((ctx) => {
+              ctx.init.headers.set('X-Client', 'Playground');
+              return ctx;
+            });
+            return await client.post('/users', { name: 'Ada' });
+          } finally {
+            ic.disable();
+          }
+        },
+        'net:error': async () => {
+          const ic = U.network.createNetworkInterceptor({ fetch: true });
+          ic.mock(/\/__demo\/missing$/, { error: 'Not Found' }, { status: 404 });
+          ic.enable();
+          try {
+            await U.network.fetchJson('/__demo/missing');
+            throw new Error('Expected HttpError');
+          } catch (err) {
+            assert(err instanceof U.network.HttpError && err.status === 404, 'Did not throw HttpError 404');
+            return { name: err.name, status: err.status, data: err.data };
+          } finally {
+            ic.disable();
+          }
+        },
+
+        // 12. Files & CSV
+        'files:csv': () => {
+          const csv = 'name,score\n"Ada, L.",99\nAlan,95';
+          const parsed = U.files.parseCsv(csv);
+          const rebuilt = U.files.toCsv(parsed);
+          assert(parsed.length === 2 && parsed[0].name === 'Ada, L.', 'CSV parse failed');
+          return { parsed, rebuilt };
+        },
+        'files:blob': async () => {
+          const blob = U.files.base64ToBlob(U.encode.base64Encode('Hello Blob'), 'text/plain');
+          const b64 = await U.files.blobToBase64(blob);
+          const dataUrl = await U.files.readAsDataURL(blob);
+          const fromDataUrl = U.files.dataUrlToBlob(dataUrl);
+          const text = await U.files.readAsText(fromDataUrl);
+          assert(text === 'Hello Blob', 'Blob round-trip failed');
+          return { b64, text, dataUrlPrefix: dataUrl.slice(0, 40) + '...' };
+        },
+        'files:meta': () => ({
+          bytes: U.files.formatBytes(1_536_000),
+          ext: U.files.getExtension('bundle.min.js'),
+          stripped: U.files.stripExtension('folder/bundle.min.js'),
+          sanitized: U.files.sanitizeFilename('report:2026?.csv'),
+        }),
+        'files:dl-json': () => {
+          U.files.downloadJson({ exportedAt: U.time.iso(), version: U.version }, 'utils-demo.json');
+          return 'Triggered download: utils-demo.json';
+        },
+        'files:dl-csv': () => {
+          U.files.downloadCsv([{ name: 'Ada', score: 99 }, { name: 'Alan', score: 95 }], 'utils-demo.csv');
+          return 'Triggered download: utils-demo.csv';
+        },
+        'files:pick': async () => {
+          const picked = await U.files.pickFiles({ multiple: true });
+          return picked.map((f) => ({ name: f.name, size: U.files.formatBytes(f.size), type: f.type }));
+        },
+
+        // 13. Storage & Cookies
+        'storage:basic': () => {
+          const ns = U.storage.createNamespace('__playground__');
+          ns.set('theme', { mode: 'dark', ts: Date.now() });
+          const val = ns.get('theme');
+          assert(val.mode === 'dark', 'Namespace storage failed');
+          return { keys: ns.keys(), value: val };
+        },
+        'storage:ttl': async () => {
+          const ns = U.storage.createNamespace('__playground__');
+          ns.set('ephemeral', 'alive', { ttl: 1200 });
+          const before = ns.get('ephemeral');
+          await U.async.sleep(1300);
+          const after = ns.get('ephemeral', 'expired');
+          assert(before === 'alive' && after === 'expired', 'TTL expiry failed');
+          return { before, after };
+        },
+        'storage:session': () => {
+          U.storage.session.set('__pg_session__', { ok: true });
+          const val = U.storage.session.get('__pg_session__');
+          U.storage.session.remove('__pg_session__');
+          return val;
+        },
+        'storage:cookies': () => {
+          U.cookies.set('__pg_cookie__', 'yes', { maxAge: 60 });
+          const val = U.cookies.get('__pg_cookie__');
+          U.cookies.remove('__pg_cookie__');
+          return { readBack: val, note: val === null ? 'Cookies disabled on file:// origin' : 'Cookie verified' };
+        },
+        'storage:clear': () => {
+          U.storage.createNamespace('__playground__').clear();
+          return 'Cleared __playground__ namespace';
+        },
+
+        // 14. IndexedDB
+        'idb:kv': async () => {
+          await U.idb.set('__pg_key__', { ok: true, at: Date.now() });
+          const val = await U.idb.get('__pg_key__');
+          const keys = await U.idb.keys();
+          await U.idb.remove('__pg_key__');
+          assert(val?.ok === true, 'idb KV failed');
+          return { stored: val, hadKey: keys.includes('__pg_key__') };
+        },
+        'idb:custom': async () => {
+          const dbName = '__utils_playground_db__';
+          const db = await U.idb.openDB(dbName, 1, [
+            { name: 'items', keyPath: 'id', autoIncrement: true, indexes: [{ name: 'tag' }] },
+          ]);
+          await db.store('items').clear();
+          await db.store('items').add({ tag: 'demo', label: 'First item' });
+          const found = await db.store('items').getByIndex('tag', 'demo');
+          const count = await db.store('items').count();
+          db.close();
+          await U.idb.deleteDB(dbName);
+          assert(found?.label === 'First item' && count === 1, 'Custom IDB store failed');
+          return { count, found };
+        },
+
+        // 15. Events
+        'events:bus': () => {
+          const bus = U.events.createEventBus();
+          const seen = [];
+          bus.on('ping', (v) => seen.push(`ping:${v}`));
+          bus.on('*', (name, v) => seen.push(`*:${name}:${v}`));
+          bus.once('once-ev', (v) => seen.push(`once:${v}`));
+          bus.emit('ping', 1);
+          bus.emit('once-ev', 'a');
+          bus.emit('once-ev', 'b');
+          assert(seen.length === 4, 'EventBus emission count mismatch');
+          return seen;
+        },
+        'events:waitfor': async () => {
+          const bus = U.events.createEventBus();
+          setTimeout(() => bus.emit('ready', { ok: true }), 80);
+          return await bus.waitFor('ready', { timeout: 1000 });
+        },
+        'events:dispatch': () => {
+          let received = null;
+          const el = document.getElementById('delegate-zone');
+          const off = U.events.once(el, 'utils:custom', (e) => { received = e.detail; });
+          U.events.dispatch(el, 'utils:custom', { source: 'playground' });
+          off();
+          assert(received?.source === 'playground', 'CustomEvent dispatch failed');
+          return received;
+        },
+
+        // 16. Input
+        'input:serialize': () => U.input.serializeForm(document.getElementById('demo-form')),
+        'input:fill': () => {
+          const form = document.getElementById('demo-form');
+          U.input.fillForm(form, {
+            username: 'user_' + U.crypto.randomId(4),
+            role: 'tester',
+            active: Math.random() > 0.5,
+          });
+          return U.input.serializeForm(form);
+        },
+        'input:copy': async () => {
+          const ok = await U.input.copyText(`Utils v${U.version} clipboard test`);
+          return { copied: ok };
+        },
+        'input:shortcut': () => {
+          if (shortcutOff) {
+            shortcutOff();
+            shortcutOff = null;
+            return 'Disabled Alt+U shortcut';
+          }
+          shortcutOff = U.input.onShortcut('alt+u', () => {
+            log('input.onShortcut', 'Alt+U shortcut pressed!', 'pass');
+          }, { ignoreInputs: false });
+          return 'Enabled Alt+U shortcut — press Alt+U anywhere to test!';
+        },
+        'input:trap': () => {
+          const form = document.getElementById('demo-form');
+          if (focusTrapOff) {
+            focusTrapOff();
+            focusTrapOff = null;
+            return 'Disabled focus trap on demo form';
+          }
+          focusTrapOff = U.input.trapFocus(form);
+          form.querySelector('input')?.focus();
+          return 'Focus trapped inside demo form (press Tab to cycle; click again to release)';
+        },
+
+        // 17. DOM
+        'dom:create': () => {
+          const box = document.getElementById('dom-sandbox');
+          U.dom.empty(box);
+          const item = U.dom.create(
+            'div',
+            { id: 'dom-demo-node', class: ['demo-chip'], dataset: { created: 'yes' } },
+            'Created via dom.create()'
+          );
+          box.appendChild(item);
+          return { id: item.id, dataset: { ...item.dataset } };
+        },
+        'dom:toggle': () => {
+          const box = document.getElementById('dom-sandbox');
+          const active = U.dom.toggleClass(box, 'demo-highlight');
+          return { highlighted: active };
+        },
+        'dom:geom': () => {
+          const box = document.getElementById('dom-sandbox');
+          const r = U.dom.rect(box);
+          return {
+            width: Math.round(r.width),
+            height: Math.round(r.height),
+            isVisible: U.dom.isVisible(box),
+            inViewport: U.dom.inViewport(box),
+          };
+        },
+        'dom:wait': async () => {
+          const box = document.getElementById('dom-sandbox');
+          setTimeout(() => {
+            box.appendChild(U.dom.create('span', { class: 'late-node', text: ' [late node arrived]' }));
+          }, 120);
+          const found = await U.dom.waitForElement('.late-node', { root: box, timeout: 1500 });
+          return { foundText: found.textContent.trim() };
+        },
+        'dom:style': () => {
+          const styleEl = U.dom.injectStyle('#dom-sandbox { border-color: #38bdf8; }', { id: 'pg-injected-style' });
+          return { styleId: styleEl.id, injected: true };
+        },
+        'dom:empty': () => {
+          U.dom.empty(document.getElementById('dom-sandbox'));
+          return 'DOM sandbox emptied';
+        },
+
+        // 18. Navigation
+        'nav:info': () => ({
+          href: U.nav.href(),
+          origin: U.nav.origin(),
+          pathname: U.nav.pathname(),
+          params: U.nav.getParams(),
+          hash: U.nav.getHash(),
+          scroll: U.nav.getScroll(),
+        }),
+        'nav:params': () => {
+          U.nav.setParams({ demo: 'utils3' }, { replace: true });
+          const val = U.nav.getParam('demo');
+          U.nav.removeParams(['demo'], { replace: true });
+          assert(val === 'utils3', 'nav param sync failed');
+          return { setAndRead: val, cleanedUp: U.nav.getParam('demo') === null };
+        },
+        'nav:hash': () => {
+          U.nav.setHash('demo-section', { replace: true });
+          const h = U.nav.getHash();
+          U.nav.setHash('', { replace: true });
+          assert(h === 'demo-section', 'nav hash sync failed');
+          return { hash: h };
+        },
+        'nav:watch': () => {
+          if (routeWatchOff) {
+            routeWatchOff();
+            routeWatchOff = null;
+            return 'Stopped route watcher';
+          }
+          routeWatchOff = U.nav.onRouteChange((info) => log('nav.onRouteChange', info, 'pass'));
+          return 'Route watcher active (click setParams or setHash to trigger)';
+        },
+        'nav:top': () => {
+          U.nav.scrollToTop('smooth');
+          return 'Scrolled to top';
+        },
+
+        // 19. Iframe
+        'iframe:embedded': () => ({ isEmbedded: U.iframe.isEmbedded() }),
+        'iframe:mount': async () => {
+          const host = document.getElementById('iframe-host');
+          if (activeBridge) activeBridge.destroy();
+          if (activeFrame) U.iframe.destroy(activeFrame);
+          U.dom.empty(host);
+
+          const srcdoc = [
+            '<!doctype html><html><body style="margin:0;padding:8px;font:12px monospace;background:#0f172a;color:#bae6fd;">',
+            '<div id="status">Iframe RPC ready</div>',
+            '<script>',
+            'window.addEventListener("message", function (e) {',
+            '  var m = e.data;',
+            '  if (!m || !m.__cqmbo_iframe_rpc__ || m.kind !== "request") return;',
+            '  document.getElementById("status").textContent = "Handled RPC: " + m.method;',
+            '  e.source.postMessage({ __cqmbo_iframe_rpc__: true, kind: "response", id: m.id, result: { echoed: m.payload, from: "iframe" } }, "*");',
+            '});',
+            '<\/script></body></html>',
+          ].join('');
+
+          activeFrame = await U.iframe.inject(host, {
+            srcdoc,
+            sandbox: ['allow-scripts'],
+            styles: { height: '46px', borderRadius: '6px' },
+          });
+          activeBridge = U.iframe.createBridge(activeFrame, { origin: '*' });
+          return 'Sandboxed RPC iframe mounted';
+        },
+        'iframe:rpc': async () => {
+          if (!activeBridge) await actions['iframe:mount']();
+          const res = await activeBridge.call('echo', { hello: 'from parent', ts: Date.now() }, { timeout: 2000 });
+          assert(res?.from === 'iframe', 'Iframe RPC response mismatch');
+          return res;
+        },
+        'iframe:destroy': () => {
+          if (activeBridge) { activeBridge.destroy(); activeBridge = null; }
+          if (activeFrame) { U.iframe.destroy(activeFrame); activeFrame = null; }
+          document.getElementById('iframe-host').textContent = 'Iframe destroyed.';
+          return 'Iframe destroyed';
+        },
+
+        // 20. Libs, Obfuscation & Deobfuscation
+        'extra:libs': () => ({
+          type: typeof U.libs,
+          methods: Object.keys(U.libs || {}),
+        }),
+        'extra:obf': async () => {
+          const code = document.getElementById('obf-code').value;
+          const obf = U.obfuscation || {};
+          const keys = Object.keys(obf);
+          const fn = obf.obfuscate || obf.encode || obf.transform || keys.map((k) => obf[k]).find((v) => typeof v === 'function');
+          if (!fn) return { methods: keys, note: 'No callable obfuscation function found' };
+          const result = await fn(code);
+          lastObfuscated = typeof result === 'string' ? result : (result?.code || JSON.stringify(result));
+          return { methods: keys, outputPreview: lastObfuscated.slice(0, 240) };
+        },
+        'extra:deobf-inspect': () => ({
+          type: typeof U.deobfuscation,
+          methods: Object.keys(U.deobfuscation || {}),
+        }),
+        'extra:deobf-run': async () => {
+          const deobf = U.deobfuscation || {};
+          const keys = Object.keys(deobf);
+          const fn = deobf.deobfuscate || deobf.decode || deobf.run || keys.map((k) => deobf[k]).find((v) => typeof v === 'function');
+          if (!fn) return { methods: keys, note: 'No callable deobfuscation function found' };
+          const input = lastObfuscated || document.getElementById('obf-code').value;
+          const res = await fn(input);
+          return { preview: String(typeof res === 'string' ? res : JSON.stringify(res)).slice(0, 240) };
+        },
+      };
+
+      async function runAction(name) {
+        const fn = actions[name];
+        if (!fn) return;
+        try {
+          const res = await fn();
+          passCount++;
+          updateScore();
+          log(name, res, 'pass');
+          return true;
+        } catch (err) {
+          failCount++;
+          updateScore();
+          log(name, err?.stack || err?.message || String(err), 'fail');
+          return false;
+        }
+      }
+
+      // Wire all card buttons
+      document.getElementById('cards-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        runAction(btn.dataset.action);
+      });
+
+      // Header buttons
+      document.getElementById('btn-clear-log').addEventListener('click', () => {
+        logEl.innerHTML = '';
+        passCount = 0;
+        failCount = 0;
+        updateScore();
+      });
+
+      document.getElementById('btn-test-esm').addEventListener('click', () => runAction('meta:esm'));
+
+      // Module search filter
+      document.getElementById('filter-input').addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        for (const card of document.querySelectorAll('.card')) {
+          const haystack = (card.dataset.module + ' ' + card.textContent).toLowerCase();
+          card.classList.toggle('hidden', q.length > 0 && !haystack.includes(q));
+        }
+      });
+
+      // Automated non-interactive suite
+      const automatedSuite = [
+        'meta:exports', 'meta:config',
+        'text:cases', 'text:slugify', 'text:truncate', 'text:html', 'text:template', 'text:fuzzy', 'text:mask', 'text:indent',
+        'encode:base64', 'encode:base64url', 'encode:hex', 'encode:utf8', 'encode:query', 'encode:jwt', 'encode:json',
+        ...(window.isSecureContext ? ['crypto:aes', 'hashing:sha256', 'hashing:sha512', 'hashing:hmac'] : []),
+        'crypto:random',
+        'time:format', 'time:math', 'time:bounds', 'time:relative', 'time:duration',
+        'math:interp', 'math:stats', 'math:numtheory', 'math:geom',
+        'regex:presets', 'regex:extract', 'regex:matcher',
+        'col:arrays', 'col:deep', 'col:paths', 'col:pick',
+        'logic:inspect', 'logic:pipe',
+        'async:sleep', 'async:timeout', 'async:retry', 'async:pool',
+        'net:status', 'net:url', 'net:mock', 'net:client', 'net:error',
+        'files:csv', 'files:blob', 'files:meta',
+        'storage:basic', 'storage:session', 'storage:cookies', 'storage:clear',
+        'idb:kv', 'idb:custom',
+        'events:bus', 'events:waitfor', 'events:dispatch',
+        'input:serialize',
+        'dom:create', 'dom:toggle', 'dom:geom', 'dom:wait', 'dom:style', 'dom:empty',
+        'nav:info', 'nav:params', 'nav:hash',
+        'iframe:embedded', 'iframe:rpc', 'iframe:destroy',
+        'extra:libs', 'extra:obf', 'extra:deobf-inspect',
+      ];
+
+      document.getElementById('btn-run-all').addEventListener('click', async () => {
+        logEl.innerHTML = '';
+        passCount = 0;
+        failCount = 0;
+        updateScore();
+        log('Suite', `Running ${automatedSuite.length} automated checks...`, 'info');
+        for (const name of automatedSuite) {
+          await runAction(name);
+        }
+        log('Suite Complete', `${passCount} passed, ${failCount} failed.`, failCount === 0 ? 'pass' : 'fail');
+      });
+    })();
+  </script>
 </body>
 </html>
-
-
-
-
-
-
-
