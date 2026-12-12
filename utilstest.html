@@ -1,9 +1,3 @@
----
-layout: default
-title: Utils Test
-permalink: /utilstest/
----
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -777,13 +771,21 @@ permalink: /utilstest/
           U.updateConfig({ __playgroundProbe: undefined });
           return { notified, configKeys: Object.keys(prev) };
         },
-        'meta:esm': async () => {
-          const mod = await import('./dist/main.esm.min.js');
-          const EsmUtils = mod.default ?? mod.Utils;
-          assert(EsmUtils?.version === U.version, 'ESM version mismatch');
-          assert(mod.text?.slugify('ESM Live') === 'esm-live', 'ESM named export check failed');
-          return { esmVersion: EsmUtils.version, namedExports: Object.keys(mod).length };
-        },
+        // 1. Add CDN fallback for Test ESM Build on standalone GitHub Pages
+'meta:esm': async () => {
+  let mod;
+  try {
+    mod = await import('./dist/main.esm.min.js');
+  } catch {
+    mod = await import('https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.esm.min.js');
+  }
+  const EsmUtils = mod.default ?? mod.Utils;
+  assert(EsmUtils?.version === U.version, 'ESM version mismatch');
+  assert(mod.text?.slugify('ESM Live') === 'esm-live', 'ESM named export check failed');
+  return { esmVersion: EsmUtils.version, namedExports: Object.keys(mod).length };
+},
+
+
 
         // 2. Text
         'text:cases': () => {
@@ -806,11 +808,15 @@ permalink: /utilstest/
           assert(U.text.unescapeHtml(escaped) === raw, 'HTML unescape mismatch');
           return { escaped, stripped: U.text.stripHtml(raw) };
         },
-        'text:template': () => {
-          const out = U.text.template('Hi {{user.name}}, version {{ver}}!', { user: { name: 'Dev' }, ver: U.version });
-          assert(out.includes('Dev'), 'Template failed');
-          return out;
-        },
+// 2. Prevent GitHub Pages / Jekyll Liquid from stripping {{...}}
+'text:template': () => {
+  const tpl = 'Hi {' + '{user.name}}, version {' + '{ver}}!';
+  const out = U.text.template(tpl, { user: { name: 'Dev' }, ver: U.version });
+  assert(out.includes('Dev') && out.includes(U.version), `Template failed: got "${out}"`);
+  return out;
+},
+
+
         'text:fuzzy': () => ({
           levenshtein: U.text.levenshtein('kitten', 'sitting'),
           similarity: Number(U.text.similarity('kitten', 'sitting').toFixed(4)),
@@ -1131,21 +1137,23 @@ permalink: /utilstest/
           removed: U.network.url.removeParams('/items?a=1&b=2', ['a']),
           parsed: U.network.url.parse('https://example.com:8080/path?foo=bar#top'),
         }),
-        'net:mock': async () => {
-          const ic = U.network.createNetworkInterceptor({ fetch: true });
-          ic.mock(/\/__demo\/ping$/, { ok: true, engine: 'FetchBuilder' }, { status: 200 });
-          ic.enable();
-          try {
-            const data = await U.network.fetchBuilder('/__demo/ping')
-              .query({ v: 3 })
-              .header('X-Demo', 'true')
-              .asJson();
-            assert(data.ok === true, 'Mock fetch failed');
-            return data;
-          } finally {
-            ic.disable();
-          }
-        },
+        // 3. Match query strings appended by FetchBuilder.query()
+'net:mock': async () => {
+  const ic = U.network.createNetworkInterceptor({ fetch: true });
+  ic.mock(/\/__demo\/ping(\?|$)/, { ok: true, engine: 'FetchBuilder' }, { status: 200 });
+  ic.enable();
+  try {
+    const data = await U.network.fetchBuilder('/__demo/ping')
+      .query({ v: 3 })
+      .header('X-Demo', 'true')
+      .asJson();
+    assert(data.ok === true, 'Mock fetch failed');
+    return data;
+  } finally {
+    ic.disable();
+  }
+},
+
         'net:client': async () => {
           const ic = U.network.createNetworkInterceptor({ fetch: true });
           ic.mock(/\/__demo\/users$/, (ctx) => ({
@@ -1275,18 +1283,23 @@ permalink: /utilstest/
         },
 
         // 15. Events
-        'events:bus': () => {
-          const bus = U.events.createEventBus();
-          const seen = [];
-          bus.on('ping', (v) => seen.push(`ping:${v}`));
-          bus.on('*', (name, v) => seen.push(`*:${name}:${v}`));
-          bus.once('once-ev', (v) => seen.push(`once:${v}`));
-          bus.emit('ping', 1);
-          bus.emit('once-ev', 'a');
-          bus.emit('once-ev', 'b');
-          assert(seen.length === 4, 'EventBus emission count mismatch');
-          return seen;
-        },
+
+// 4. Account for wildcard '*' catching the second 'once-ev' emit (5 total events)
+'events:bus': () => {
+  const bus = U.events.createEventBus();
+  const seen = [];
+  bus.on('ping', (v) => seen.push(`ping:${v}`));
+  bus.on('*', (name, v) => seen.push(`*:${name}:${v}`));
+  bus.once('once-ev', (v) => seen.push(`once:${v}`));
+  bus.emit('ping', 1);
+  bus.emit('once-ev', 'a');
+  bus.emit('once-ev', 'b');
+  assert(
+    seen.length === 5 && seen.filter((x) => x.startsWith('once:')).length === 1,
+    `EventBus mismatch: ${JSON.stringify(seen)}`
+  );
+  return seen;
+},
         'events:waitfor': async () => {
           const bus = U.events.createEventBus();
           setTimeout(() => bus.emit('ready', { ok: true }), 80);
