@@ -13,6 +13,12 @@
   // service. See requestDecode() below for how it's called.
   var DECODE_API_URL = 'https://backend.cqmbo.workers.dev/api/deobfuscate';
 
+  // Radio values that are all decoded by the backend's Unspooler engine. The
+  // backend has a single 'unspooler' method (it recognises the obfuscator
+  // itself); these radios exist so the page can show what was detected and so
+  // you can pick one by hand. Detection lives in unspooler-detect.js.
+  var UNSPOOLER_RADIOS = ['unspooler', 'javascript-obfuscator', 'js-confuser', 'jsdefender', 'jfogs', 'gnirts', 'js-virtualizer'];
+
   // https://davidwalsh.name/javascript-debounce-function
   function debounce(func, wait, immediate) {
     var timeout;
@@ -177,6 +183,7 @@
     // server-side; this function only sends, receives, and returns the
     // result for display, exactly like every other fetch in this file.
     requestDecode = function (code, method, opts) {
+      if (UNSPOOLER_RADIOS.indexOf(method) !== -1) method = 'unspooler';
       if (decodeAbortController) decodeAbortController.abort();
       decodeAbortController = new AbortController();
       return fetch(DECODE_API_URL, {
@@ -239,6 +246,9 @@
         return document.getElementById(selectedRadioId).value;
       }
       var type = '';
+      // Unspooler fingerprints (JS-Confuser, Dean Edwards packer, jfogs, ...).
+      // Empty string when unavailable or nothing confident matched.
+      var unspoolerType = window.UnspoolerDetect ? window.UnspoolerDetect.pickRadio(source) : '';
       if (/^var\s_\d{4};[\s\n]*var\s_\d{4}\s?=/.test(source)) {
         type = '_numberencode';
       } else if (source.indexOf("/｀ｍ´）ﾉ ~┻━┻   //*´∇｀*/ ['_'];") !== -1) {
@@ -247,6 +257,10 @@
         type = 'jjencode';
       } else if (source.replace(/[[\]()!+]/gm, '').trim() === '') {
         type = 'jsfuck';
+      } else if (unspoolerType) {
+        // Runs before the loose urlencode/array/eval guesses below, which
+        // would otherwise claim e.g. a Dean Edwards packer as plain 'eval'.
+        type = unspoolerType;
       } else if (/%[0-9A-Fa-f]{2}/.test(source) && (source.indexOf(' ') === -1 || source.includes('%20'))) {
         type = 'urlencode';
       } else if (isObfuscatorIO(source)) {
