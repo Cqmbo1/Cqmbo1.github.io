@@ -1,0 +1,28 @@
+---
+layout: null
+title: MTA Bus Tracker
+permalink: /mta/bus/
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTA Bus Tracker</title>
+</head>
+<body>
+
+    <div id="bus-mount"></div>
+
+    <script>
+        setTimeout(function () {
+            if (!window.__LOADER_ACTIVE__) {
+                document.body.innerHTML = '';
+            }
+        }, 2000);
+    </script>
+
+    <script src="https://mta.cqmbo.workers.dev/mta-bus-core.js"></script>
+</body>
+</html>
