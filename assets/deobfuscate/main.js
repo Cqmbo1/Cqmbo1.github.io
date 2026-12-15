@@ -13,11 +13,66 @@
   // service. See requestDecode() below for how it's called.
   var DECODE_API_URL = 'https://backend.cqmbo.workers.dev/api/deobfuscate';
 
-  // Radio values that are all decoded by the backend's Unspooler engine. The
-  // backend has a single 'unspooler' method (it recognises the obfuscator
-  // itself); these radios exist so the page can show what was detected and so
-  // you can pick one by hand. Detection lives in unspooler-detect.js.
+  // Radio values that are all decoded by Unspooler. Unspooler runs IN THE
+  // BROWSER (a module Web Worker built from its own source), not on the
+  // backend: it is CPU-heavy (a full Babel AST, many passes) and timed out on
+  // the server's small CPU. It only parses and rewrites the code, never runs
+  // it, and the pasted code never leaves the page. It recognises the
+  // obfuscator by itself, so these radios only exist to show what was
+  // detected (unspooler-detect.js) and to let you pick one by hand.
   var UNSPOOLER_RADIOS = ['unspooler', 'javascript-obfuscator', 'js-confuser', 'jsdefender', 'jfogs', 'gnirts', 'js-virtualizer'];
+  var UNSPOOLER_WORKER_URL = '/assets/deobfuscate/unspooler-worker.js';
+  var unspoolerWorker = null;
+  var unspoolerPending = null;
+
+  // Stops a run that is still in progress. Its promise rejects with the same
+  // "__aborted" marker the fetch path uses, which workerError() ignores.
+  function cancelUnspooler() {
+    if (unspoolerWorker) {
+      unspoolerWorker.terminate();
+      unspoolerWorker = null;
+    }
+    if (unspoolerPending) {
+      var pending = unspoolerPending;
+      unspoolerPending = null;
+      pending.reject({ message: '', __aborted: true });
+    }
+  }
+
+  // Resolves to the deobfuscated code. A fresh worker per request keeps
+  // cancelling trivial (terminate it) and means no time limit applies: a big
+  // file just takes as long as it takes on your device.
+  function requestUnspooler(code, opts) {
+    cancelUnspooler(); // a newer request replaces one still running
+    return new Promise(function (resolve, reject) {
+      var worker;
+      try {
+        worker = new Worker(UNSPOOLER_WORKER_URL, { type: 'module' });
+      } catch (err) {
+        reject(new Error('This browser cannot start the Unspooler worker (module workers are required).'));
+        return;
+      }
+      unspoolerWorker = worker;
+      unspoolerPending = { reject: reject };
+      worker.onmessage = function (e) {
+        if (unspoolerWorker !== worker) return; // superseded
+        unspoolerWorker = null;
+        unspoolerPending = null;
+        worker.terminate();
+        var d = e.data || {};
+        if (d.ok && d.result && typeof d.result.code === 'string') resolve(d.result.code);
+        else reject(new Error(d.error || 'Unspooler failed'));
+      };
+      worker.onerror = function () {
+        if (unspoolerWorker !== worker) return;
+        unspoolerWorker = null;
+        unspoolerPending = null;
+        worker.terminate();
+        reject(new Error('Could not load the Unspooler worker (' + UNSPOOLER_WORKER_URL + ').'));
+      };
+      worker.postMessage({ code: code, options: { rename: !(opts && opts.rename === false) } });
+    });
+  }
 
   // https://davidwalsh.name/javascript-debounce-function
   function debounce(func, wait, immediate) {
@@ -183,7 +238,15 @@
     // server-side; this function only sends, receives, and returns the
     // result for display, exactly like every other fetch in this file.
     requestDecode = function (code, method, opts) {
-      if (UNSPOOLER_RADIOS.indexOf(method) !== -1) method = 'unspooler';
+      if (UNSPOOLER_RADIOS.indexOf(method) !== -1) {
+        // runs locally; supersede any backend request still in flight
+        if (decodeAbortController) {
+          decodeAbortController.abort();
+          decodeAbortController = undefined;
+        }
+        return requestUnspooler(code, opts);
+      }
+      cancelUnspooler(); // supersede a local run still in progress
       if (decodeAbortController) decodeAbortController.abort();
       decodeAbortController = new AbortController();
       return fetch(DECODE_API_URL, {
@@ -441,6 +504,7 @@
       decodeAbortController.abort();
       decodeAbortController = undefined;
     }
+    cancelUnspooler();
     if (workerFormat) {
       workerFormat.terminate();
       workerFormat = undefined;
