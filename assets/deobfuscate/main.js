@@ -132,25 +132,25 @@
   }
 
   function isAllowedTextMime(mime) {
-      if (!mime) return true; // Defer to binary-byte check when browser/server omits MIME type
-      var type = mime.split(';')[0].trim().toLowerCase();
-      if (type.indexOf('text/') === 0) return true;
-      if (
-        /^application\/(ecmascript|(x-)?javascript|json|ld\+json|xml|xhtml\+xml|x-sh|x-httpd-php|x-typescript|(x-)?yaml|toml|sql|graphql)$/.test(
-          type
-        )
-      ) {
-        return true;
-      }
-      if (/^application\/[\w.+-]+\+(json|xml)$/.test(type)) return true;
-      if (type === 'image/svg+xml') return true;
-      if (type === 'application/octet-stream') return true; // Common for .mjs/.ts; verified via content check
-      return false;
+    if (!mime) return true; // Defer to binary-byte check when browser/server omits MIME type
+    var type = mime.split(';')[0].trim().toLowerCase();
+    if (type.indexOf('text/') === 0) return true;
+    if (
+      /^application\/(ecmascript|(x-)?javascript|json|ld\+json|xml|xhtml\+xml|x-sh|x-httpd-php|x-typescript|(x-)?yaml|toml|sql|graphql)$/.test(
+        type
+      )
+    ) {
+      return true;
     }
+    if (/^application\/[\w.+-]+\+(json|xml)$/.test(type)) return true;
+    if (type === 'image/svg+xml') return true;
+    if (type === 'application/octet-stream') return true; // Common for .mjs/.ts; verified via content check
+    return false;
+  }
 
-    function isBinaryChunk(str) {
-      return str.indexOf('\u0000') !== -1;
-    }
+  function isBinaryChunk(str) {
+    return str.indexOf('\u0000') !== -1;
+  }
 
   var wrapper = document.getElementById('main_content'),
     input = document.getElementById('input'),
@@ -306,13 +306,13 @@
           externalPreview(e.data.result);
           stopEffect();
         });
+        workerFormat.addEventListener('error', workerError);
       }
       startEffect();
       workerFormat.postMessage({
         source: temp,
         options: options,
       });
-      workerFormat.addEventListener('error', workerError);
     }, 250),
     isObfuscatorIO = function (source) {
       let score = 0;
@@ -368,7 +368,10 @@
       console.log('Test match 2 (array-returning closure):', /\bfunction\s+\w+\(\)\s*\{\s*var\s+\w+=\[[^\]]+\];\s*\w+=function\s*\(\)\s*\{\s*return\s+\w+;\s*\};\s*return\s+\w+\(\);\s*\}/.test(source));
       console.log('Test match 3 (while true):', /\bwhile\s*\(\s*!!\[\]\s*\)/.test(source));
       console.log('Test match 4 (shift loop):', /\w+\[['"]push['"]]\(\w+\[['"]shift['"]]\(\)\)/.test(source));
-      document.querySelector('.magic-radio:checked').checked = false;
+      const checkedRadio = document.querySelector('.magic-radio:checked');
+      if (checkedRadio) {
+        checkedRadio.checked = false;
+      }
       const radioToCheck = document.querySelector('.magic-radio[value="' + type + '"]');
       if (radioToCheck) {
         radioToCheck.checked = true;
@@ -376,27 +379,52 @@
       return type;
     },
     decode = debounce(function (forceDetect = false, e) {
-      if (temp === '') {
+      if (rawInput === '') {
         rawInput = input.value.trim();
         temp = rawInput;
       }
-      temp = temp.replace(/\/\*(?!\s*@de4js)[\s\S]*?\*\/|^[\s\t]*\/\/.*/gm, '');
-      if (temp === '') return;
+      if (rawInput === '') return;
+
       let isAuto2 = e || isAuto;
       console.log('decode: rawInput=', rawInput, 'temp=', temp, 'isAuto=', isAuto2, 'forceDetect=', forceDetect);
       packer = isAuto2 ? detect(rawInput, forceDetect) : form.encode.value;
       console.log('packer=', packer);
+
       if (packer === 'nicify') return;
-      if (UNSPOOLER_RADIOS.indexOf(packer) === -1) {
-        temp = temp.replace(/\/\*(?!\s*@de4js)[\s\S]*?\*\/|^[\s\t]*\/\/.*/gm, '');
-        if (temp === '') return;
+
+      // Unspooler detected or selected: go straight to Unspooler with untouched
+      // rawInput and render the result directly without de4js post-processing.
+      if (UNSPOOLER_RADIOS.indexOf(packer) !== -1) {
+        if (decodeAbortController) {
+          decodeAbortController.abort();
+          decodeAbortController = undefined;
+        }
+        startEffect();
+        requestUnspooler(rawInput, options)
+          .then(function (result) {
+            temp = result;
+            readable.value = result;
+            view.textContent = result;
+            downloadResult(result);
+            externalPreview(
+              result.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            );
+            stopEffect();
+          })
+          .catch(workerError);
+        return;
       }
+
+      // Non-Unspooler paths only: strip comments before de4js processing
+      temp = rawInput.replace(/\/\*(?!\s*@de4js)[\s\S]*?\*\/|^[\s\t]*\/\/.*/gm, '');
+      if (temp === '') return;
+
       if (packer === 'obfuscatorio') {
         const config = {
           silent: document.getElementById('silent').checked,
           objectSimplification: {
             isEnabled: document.getElementById('objectSimplification').checked,
-            unsafeReplace: true
+            unsafeReplace: true,
           },
           objectPacking: { isEnabled: document.getElementById('objectPacking').checked },
           proxyFunctionInlining: { isEnabled: document.getElementById('proxyFunctionInlining').checked },
@@ -409,7 +437,7 @@
           deadBranchRemoval: { isEnabled: document.getElementById('deadBranchRemoval').checked },
           antiTamperRemoval: { isEnabled: document.getElementById('antiTamperRemoval').checked },
           unusedVariableRemoval: { isEnabled: document.getElementById('unusedVariableRemoval').checked },
-          propertySimplification: { isEnabled: document.getElementById('propertySimplification').checked }
+          propertySimplification: { isEnabled: document.getElementById('propertySimplification').checked },
         };
         startEffect();
         requestDecode(temp, 'obfuscatorio', config)
@@ -449,8 +477,6 @@
     dragEnd = function () {
       contentLocal.classList.remove('drop-zone', 'drop-enter');
     },
-
-
     uploadFile = function (fileObj) {
       if (!fileObj) return;
       var fragment = new DocumentFragment();
@@ -488,6 +514,13 @@
   input.oninput = function () {
     rawInput = input.value.trim();
     temp = rawInput;
+    var detected = window.UnspoolerDetect ? window.UnspoolerDetect.pickRadio(rawInput) : '';
+    if (detected && UNSPOOLER_RADIOS.indexOf(detected) !== -1) {
+      var checked = document.querySelector('.magic-radio:checked');
+      if (checked) checked.checked = false;
+      var radio = document.querySelector('.magic-radio[value="' + detected + '"]');
+      if (radio) radio.checked = true;
+    }
     decode(true, false);
   };
 
@@ -610,7 +643,7 @@
     this.classList.remove('drop-enter');
   };
 
-if (formRemove) {
+  if (formRemove) {
     formRemove.onsubmit = function (e) {
       e.preventDefault();
       var fragment = new DocumentFragment(),
@@ -642,7 +675,7 @@ if (formRemove) {
           renderRemove.innerHTML = `<span class="hljs-variable">${err.message}</span>`;
         });
     };
-}
+  }
 
   readable.onchange = function () {
     temp = readable.value;
