@@ -428,25 +428,27 @@
       if (!fileObj) return;
       var fragment = new DocumentFragment();
       fileName.textContent = fileObj.name;
-      if (!/((text|application)\/(ecmascript|(x-)?javascript)|text\/plain)/.test(fileObj.type)) {
+      var validType = fileObj.type
+        ? /((text|application)\/(ecmascript|(x-)?javascript)|text\/plain)/.test(fileObj.type)
+        : /\.(js|mjs|cjs|txt)$/i.test(fileObj.name);
+      if (!validType) {
         renderLocal.textContent = 'Invalid file type';
         return;
       }
-      temp = '';
-      rawInput = '';
+      var fileContent = '';
       renderLocal.textContent = '';
       parseFile(
         fileObj,
         function (data) {
-          temp += data;
-          rawInput += data;
+          fileContent += data;
           var txt = document.createTextNode(data);
           fragment.appendChild(txt);
         },
         function () {
-          decode();
           renderLocal.appendChild(fragment);
           file.value = '';
+          input.value = fileContent;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
         }
       );
     };
@@ -489,6 +491,8 @@
   });
 
   clear.onclick = function () {
+    input.value = '';
+    localStorage.removeItem('savedProgress');
     view.textContent = '';
     file.value = '';
     renderLocal.textContent = '';
@@ -519,7 +523,6 @@
   wrapper.addEventListener('click', function (e) {
     var _this = e.target;
     if (!_this.classList.contains('tab')) return;
-    clear.click();
     wrapper.querySelector('.tab.active').classList.remove('active');
     _this.classList.add('active');
     wrapper.querySelector('.tab-content.show').classList.remove('show');
@@ -541,7 +544,7 @@
   document.ondrop = function (e) {
     e.preventDefault();
     dragEnd();
-    if (e.target.id !== 'contentLocal') return;
+    if (!contentLocal.contains(e.target)) return;
     uploadFile(e.dataTransfer.files[0]);
   };
 
@@ -575,36 +578,39 @@
     this.classList.remove('drop-enter');
   };
 
-  formRemove.onsubmit = function (e) {
-    e.preventDefault();
-    var fragment = new DocumentFragment(),
-      url = urlRemove.value;
-    temp = '';
-    renderRemove.textContent = '';
-    fetch(url)
-      .then(function (res) {
-        if (!res.ok) {
-          throw Error(res.statusText);
-        }
-        if (
-          res.headers.get('content-type').search(/((text|application)\/(ecmascript|(x-)?javascript)|text\/plain)/i) === -1
-        ) {
-          throw Error('Invalid file type');
-        }
-        return res.text();
-      })
-      .then(function (data) {
-        temp = data;
-        rawInput = data;
-        decode();
-        var txt = document.createTextNode(data);
-        fragment.appendChild(txt);
-        renderRemove.appendChild(fragment);
-      })
-      .catch(function (err) {
-        renderRemove.innerHTML = `<span class="hljs-variable">${err.message}</span>`;
-      });
-  };
+if (formRemove) {
+    formRemove.onsubmit = function (e) {
+      e.preventDefault();
+      var fragment = new DocumentFragment(),
+        url = urlRemove.value.trim();
+      if (!url) return;
+      renderRemove.textContent = '';
+      fetch(url)
+        .then(function (res) {
+          if (!res.ok) {
+            throw Error(res.statusText || ('Request failed (' + res.status + ')'));
+          }
+          var contentType = res.headers.get('content-type') || '';
+          if (
+            contentType &&
+            contentType.search(/((text|application)\/(ecmascript|(x-)?javascript)|text\/plain)/i) === -1
+          ) {
+            throw Error('Invalid file type');
+          }
+          return res.text();
+        })
+        .then(function (data) {
+          var txt = document.createTextNode(data);
+          fragment.appendChild(txt);
+          renderRemove.appendChild(fragment);
+          input.value = data;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        })
+        .catch(function (err) {
+          renderRemove.innerHTML = `<span class="hljs-variable">${err.message}</span>`;
+        });
+    };
+}
 
   readable.onchange = function () {
     temp = readable.value;
