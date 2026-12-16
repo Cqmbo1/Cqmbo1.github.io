@@ -72,7 +72,13 @@ permalink: /deobfuscate/
         </div>
         <div class="tab-content" id="contentLocal">
           <div class="box">
-            <input type="file" name="file" id="file" class="inputfile" accept="text/javascript,text/plain">
+            <input
+              type="file"
+              name="file"
+              id="file"
+              class="inputfile"
+              accept="text/*,.js,.mjs,.cjs,.jsx,.ts,.tsx,.json,.json5,.jsonc,.xml,.svg,.yaml,.yml,.toml,.ini,.cfg,.conf,.env,.md,.csv,.tsv,.log,.sh,.bat,.ps1,.php,.py,.rb,.sql"
+            >
             <label for="file" class="read-only">
               <span id="fileName"></span>
               <strong>Choose a file…</strong>
