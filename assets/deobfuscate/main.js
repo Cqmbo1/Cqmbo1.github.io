@@ -387,6 +387,10 @@
       packer = isAuto2 ? detect(rawInput, forceDetect) : form.encode.value;
       console.log('packer=', packer);
       if (packer === 'nicify') return;
+      if (UNSPOOLER_RADIOS.indexOf(packer) === -1) {
+        temp = temp.replace(/\/\*(?!\s*@de4js)[\s\S]*?\*\/|^[\s\t]*\/\/.*/gm, '');
+        if (temp === '') return;
+      }
       if (packer === 'obfuscatorio') {
         const config = {
           silent: document.getElementById('silent').checked,
