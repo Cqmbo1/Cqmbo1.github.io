@@ -81,8 +81,10 @@ permalink: /deobfuscate/
           <pre id="renderLocal" class="render read-only"></pre>
         </div>
         <div class="tab-content" id="contentRemote">
-          <input type="url" placeholder="Enter a URL" id="urlRemove" required>
-          <button type="submit" class="btn" id="submitRemove">Submit</button>
+          <form id="formRemove">
+            <input type="url" placeholder="Enter a URL" id="urlRemove" required>
+            <button type="submit" class="btn" id="submitRemove">Submit</button>
+          </form>
           <small>Cross-origin requests require Access-Control-Allow-Origin header</small>
           <pre id="renderRemove" class="render read-only"></pre>
         </div>
