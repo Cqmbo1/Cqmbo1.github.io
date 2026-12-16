@@ -131,6 +131,27 @@
     }
   }
 
+  function isAllowedTextMime(mime) {
+      if (!mime) return true; // Defer to binary-byte check when browser/server omits MIME type
+      var type = mime.split(';')[0].trim().toLowerCase();
+      if (type.indexOf('text/') === 0) return true;
+      if (
+        /^application\/(ecmascript|(x-)?javascript|json|ld\+json|xml|xhtml\+xml|x-sh|x-httpd-php|x-typescript|(x-)?yaml|toml|sql|graphql)$/.test(
+          type
+        )
+      ) {
+        return true;
+      }
+      if (/^application\/[\w.+-]+\+(json|xml)$/.test(type)) return true;
+      if (type === 'image/svg+xml') return true;
+      if (type === 'application/octet-stream') return true; // Common for .mjs/.ts; verified via content check
+      return false;
+    }
+
+    function isBinaryChunk(str) {
+      return str.indexOf('\u0000') !== -1;
+    }
+
   var wrapper = document.getElementById('main_content'),
     input = document.getElementById('input'),
     file = document.getElementById('file'),
@@ -424,27 +445,34 @@
     dragEnd = function () {
       contentLocal.classList.remove('drop-zone', 'drop-enter');
     },
+
+
     uploadFile = function (fileObj) {
       if (!fileObj) return;
       var fragment = new DocumentFragment();
       fileName.textContent = fileObj.name;
-      var validType = fileObj.type
-        ? /((text|application)\/(ecmascript|(x-)?javascript)|text\/plain)/.test(fileObj.type)
-        : /\.(js|mjs|cjs|txt)$/i.test(fileObj.name);
-      if (!validType) {
+      if (!isAllowedTextMime(fileObj.type)) {
         renderLocal.textContent = 'Invalid file type';
         return;
       }
       var fileContent = '';
+      var abortedBinary = false;
       renderLocal.textContent = '';
       parseFile(
         fileObj,
         function (data) {
+          if (abortedBinary) return;
+          if (isBinaryChunk(data)) {
+            abortedBinary = true;
+            renderLocal.textContent = 'Invalid file type';
+            return;
+          }
           fileContent += data;
           var txt = document.createTextNode(data);
           fragment.appendChild(txt);
         },
         function () {
+          if (abortedBinary) return;
           renderLocal.appendChild(fragment);
           file.value = '';
           input.value = fileContent;
@@ -591,15 +619,15 @@ if (formRemove) {
             throw Error(res.statusText || ('Request failed (' + res.status + ')'));
           }
           var contentType = res.headers.get('content-type') || '';
-          if (
-            contentType &&
-            contentType.search(/((text|application)\/(ecmascript|(x-)?javascript)|text\/plain)/i) === -1
-          ) {
+          if (!isAllowedTextMime(contentType)) {
             throw Error('Invalid file type');
           }
           return res.text();
         })
         .then(function (data) {
+          if (isBinaryChunk(data)) {
+            throw Error('Invalid file type');
+          }
           var txt = document.createTextNode(data);
           fragment.appendChild(txt);
           renderRemove.appendChild(fragment);
