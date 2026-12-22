@@ -1,0 +1,637 @@
+---
+layout: default 
+title: hi
+permalink: /encrypt/
+---
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encrypted Text Vault</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1b1f24;
+      --muted: #5b6472;
+      --border: #d5dae2;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --success: #15803d;
+      --surface: #f8fafc;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --danger: #f87171;
+        --success: #4ade80;
+        --surface: #0f172a;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    textarea,
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    input[type="password"],
+    input[type="text"] {
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.45;
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .pw-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    button.secondary:hover {
+      background: var(--surface);
+    }
+
+    button.link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .notice {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      margin: 12px 0 0;
+      min-height: 1.2em;
+    }
+
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--success); }
+
+    .result {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .warning {
+      background: rgba(220, 38, 38, 0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Encrypted Text Vault</h1>
+    <p class="subtitle">Offline AES-256-GCM + PBKDF2-SHA-256 (600,000 iterations). Nothing leaves your browser.</p>
+
+    <div id="crypto-warning" class="warning hidden">
+      Web Crypto API is unavailable in this context. Open this file directly from disk (<code>file://</code>) or over <code>https://</code> / <code>localhost</code>.
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button id="tab-unlock" class="tab active" type="button" role="tab" aria-selected="true">Unlock</button>
+      <button id="tab-encrypt" class="tab" type="button" role="tab" aria-selected="false">Encrypt</button>
+    </div>
+
+    <!-- UNLOCK PANEL -->
+    <section id="panel-unlock" role="tabpanel">
+      <form id="unlock-form">
+        <div id="embedded-notice" class="notice hidden">
+          <span>Embedded encrypted text loaded.</span>
+          <button id="use-custom-btn" type="button" class="link-btn">Decrypt other text</button>
+        </div>
+
+        <div id="unlock-input-group" class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <label for="unlock-payload" style="margin:0;">Encrypted text (Base64)</label>
+            <button id="use-embedded-btn" type="button" class="link-btn hidden">Use embedded text</button>
+          </div>
+          <textarea id="unlock-payload" placeholder="Paste the encrypted Base64 string here..." autocomplete="off" spellcheck="false"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="unlock-password">Password</label>
+          <div class="pw-row">
+            <input id="unlock-password" type="password" placeholder="Enter password" autocomplete="off" />
+            <button id="toggle-unlock-pw" class="secondary" type="button">Show</button>
+          </div>
+        </div>
+
+        <button id="unlock-btn" class="primary" type="submit">Unlock</button>
+        <p id="unlock-status" class="status" aria-live="polite"></p>
+      </form>
+
+      <div id="result-area" class="result hidden">
+        <label for="decrypted-output">Decrypted text</label>
+        <textarea id="decrypted-output" readonly spellcheck="false"></textarea>
+        <div class="btn-row">
+          <button id="copy-decrypted-btn" class="secondary" type="button">Copy</button>
+          <button id="lock-btn" class="secondary" type="button">Lock &amp; Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENCRYPT PANEL -->
+    <section id="panel-encrypt" class="hidden" role="tabpanel">
+      <form id="encrypt-form">
+        <div class="field">
+          <label for="encrypt-plaintext">Text to encrypt</label>
+          <textarea id="encrypt-plaintext" placeholder="Type or paste the secret text you want to lock..." autocomplete="off" spellcheck="false"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="encrypt-password">Password</label>
+          <div class="pw-row">
+            <input id="encrypt-password" type="password" placeholder="Choose a strong password" autocomplete="off" />
+            <button id="toggle-encrypt-pw" class="secondary" type="button">Show</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="encrypt-password-confirm">Confirm password</label>
+          <input id="encrypt-password-confirm" type="password" placeholder="Re-enter password" autocomplete="off" />
+        </div>
+
+        <div class="btn-row">
+          <button id="encrypt-btn" class="primary" type="submit">Encrypt</button>
+          <button id="encrypt-clear-btn" class="secondary" type="button">Clear</button>
+        </div>
+        <p id="encrypt-status" class="status" aria-live="polite"></p>
+      </form>
+
+      <div id="encrypt-result-area" class="result hidden">
+        <label for="encrypted-output">Encrypted payload (Base64)</label>
+        <textarea id="encrypted-output" readonly spellcheck="false"></textarea>
+        <div class="btn-row">
+          <button id="copy-encrypted-btn" class="secondary" type="button">Copy Encrypted Text</button>
+        </div>
+        <p class="hint">
+          Paste this string into <code>const EMBEDDED_DATA = `...`;</code> at the top of this file's script to store it inside the HTML file itself.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // OPTIONAL: Paste your encrypted Base64 string between the backticks below
+    // so this file opens straight to the password prompt.
+    // =========================================================================
+    const EMBEDDED_DATA = ``;
+
+    // Crypto format: Base64( salt[16] || iv[12] || ciphertext+gcmTag[16] )
+    const SALT_LEN = 16;
+    const IV_LEN = 12;
+    const TAG_LEN = 16;
+    const ITERATIONS = 600000;
+
+    function bytesToBase64(bytes) {
+      let binary = "";
+      const chunkSize = 0x4000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBytes(b64) {
+      const cleaned = b64.replace(/\s+/g, "");
+      if (!cleaned) throw new Error("Empty encrypted data.");
+      const binary = atob(cleaned);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function deriveKey(password, salt, usages) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: ITERATIONS, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        usages
+      );
+    }
+
+    async function encryptText(plaintext, password) {
+      const enc = new TextEncoder();
+      const salt = crypto.getRandomValues(new Uint8Array(SALT_LEN));
+      const iv = crypto.getRandomValues(new Uint8Array(IV_LEN));
+      const key = await deriveKey(password, salt, ["encrypt"]);
+      const ciphertext = new Uint8Array(
+        await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(plaintext))
+      );
+      const payload = new Uint8Array(salt.length + iv.length + ciphertext.length);
+      payload.set(salt, 0);
+      payload.set(iv, salt.length);
+      payload.set(ciphertext, salt.length + iv.length);
+      return bytesToBase64(payload);
+    }
+
+    async function decryptText(base64Payload, password) {
+      const payload = base64ToBytes(base64Payload);
+      if (payload.length < SALT_LEN + IV_LEN + TAG_LEN) {
+        throw new Error("Invalid encrypted data.");
+      }
+      const salt = payload.slice(0, SALT_LEN);
+      const iv = payload.slice(SALT_LEN, SALT_LEN + IV_LEN);
+      const ciphertext = payload.slice(SALT_LEN + IV_LEN);
+      const key = await deriveKey(password, salt, ["decrypt"]);
+      const plainBuffer = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv },
+        key,
+        ciphertext
+      );
+      return new TextDecoder().decode(plainBuffer);
+    }
+
+    async function copyText(text, btn) {
+      const original = btn.textContent;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          temp.style.position = "fixed";
+          temp.style.left = "-9999px";
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        btn.textContent = "Copied!";
+      } catch {
+        btn.textContent = "Copy failed";
+      }
+      setTimeout(() => { btn.textContent = original; }, 1600);
+    }
+
+    // Check Web Crypto availability
+    if (!window.crypto || !window.crypto.subtle) {
+      document.getElementById("crypto-warning").classList.remove("hidden");
+    }
+
+    // Element references
+    const tabUnlock = document.getElementById("tab-unlock");
+    const tabEncrypt = document.getElementById("tab-encrypt");
+    const panelUnlock = document.getElementById("panel-unlock");
+    const panelEncrypt = document.getElementById("panel-encrypt");
+
+    const unlockForm = document.getElementById("unlock-form");
+    const embeddedNotice = document.getElementById("embedded-notice");
+    const useCustomBtn = document.getElementById("use-custom-btn");
+    const useEmbeddedBtn = document.getElementById("use-embedded-btn");
+    const unlockInputGroup = document.getElementById("unlock-input-group");
+    const unlockPayload = document.getElementById("unlock-payload");
+    const unlockPassword = document.getElementById("unlock-password");
+    const toggleUnlockPw = document.getElementById("toggle-unlock-pw");
+    const unlockBtn = document.getElementById("unlock-btn");
+    const unlockStatus = document.getElementById("unlock-status");
+    const resultArea = document.getElementById("result-area");
+    const decryptedOutput = document.getElementById("decrypted-output");
+    const copyDecryptedBtn = document.getElementById("copy-decrypted-btn");
+    const lockBtn = document.getElementById("lock-btn");
+
+    const encryptForm = document.getElementById("encrypt-form");
+    const encryptPlaintext = document.getElementById("encrypt-plaintext");
+    const encryptPassword = document.getElementById("encrypt-password");
+    const encryptPasswordConfirm = document.getElementById("encrypt-password-confirm");
+    const toggleEncryptPw = document.getElementById("toggle-encrypt-pw");
+    const encryptBtn = document.getElementById("encrypt-btn");
+    const encryptClearBtn = document.getElementById("encrypt-clear-btn");
+    const encryptStatus = document.getElementById("encrypt-status");
+    const encryptResultArea = document.getElementById("encrypt-result-area");
+    const encryptedOutput = document.getElementById("encrypted-output");
+    const copyEncryptedBtn = document.getElementById("copy-encrypted-btn");
+
+    function setStatus(el, msg, kind = "") {
+      el.textContent = msg;
+      el.className = "status" + (kind ? " " + kind : "");
+    }
+
+    // Tabs
+    function showTab(mode) {
+      const isUnlock = mode === "unlock";
+      tabUnlock.classList.toggle("active", isUnlock);
+      tabEncrypt.classList.toggle("active", !isUnlock);
+      tabUnlock.setAttribute("aria-selected", String(isUnlock));
+      tabEncrypt.setAttribute("aria-selected", String(!isUnlock));
+      panelUnlock.classList.toggle("hidden", !isUnlock);
+      panelEncrypt.classList.toggle("hidden", isUnlock);
+    }
+
+    tabUnlock.addEventListener("click", () => showTab("unlock"));
+    tabEncrypt.addEventListener("click", () => showTab("encrypt"));
+
+    // Embedded payload toggle
+    const hasEmbedded = EMBEDDED_DATA.trim().length > 0;
+    let usingEmbedded = hasEmbedded;
+
+    function syncUnlockSource() {
+      embeddedNotice.classList.toggle("hidden", !usingEmbedded);
+      unlockInputGroup.classList.toggle("hidden", usingEmbedded);
+      useEmbeddedBtn.classList.toggle("hidden", !hasEmbedded || usingEmbedded);
+    }
+
+    useCustomBtn.addEventListener("click", () => {
+      usingEmbedded = false;
+      syncUnlockSource();
+    });
+
+    useEmbeddedBtn.addEventListener("click", () => {
+      usingEmbedded = true;
+      syncUnlockSource();
+    });
+
+    syncUnlockSource();
+
+    // Password visibility toggles
+    toggleUnlockPw.addEventListener("click", () => {
+      const hidden = unlockPassword.type === "password";
+      unlockPassword.type = hidden ? "text" : "password";
+      toggleUnlockPw.textContent = hidden ? "Hide" : "Show";
+    });
+
+    toggleEncryptPw.addEventListener("click", () => {
+      const hidden = encryptPassword.type === "password";
+      encryptPassword.type = hidden ? "text" : "password";
+      encryptPasswordConfirm.type = hidden ? "text" : "password";
+      toggleEncryptPw.textContent = hidden ? "Hide" : "Show";
+    });
+
+    // Unlock handler
+    unlockForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = usingEmbedded ? EMBEDDED_DATA : unlockPayload.value;
+      const password = unlockPassword.value;
+
+      if (!payload.trim()) {
+        setStatus(unlockStatus, "Paste an encrypted string first.", "error");
+        return;
+      }
+      if (!password) {
+        setStatus(unlockStatus, "Enter your password.", "error");
+        return;
+      }
+
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = "Decrypting…";
+      setStatus(unlockStatus, "");
+
+      try {
+        await new Promise((r) => setTimeout(r, 0));
+        const plaintext = await decryptText(payload, password);
+        decryptedOutput.value = plaintext;
+        resultArea.classList.remove("hidden");
+        unlockPassword.value = "";
+        setStatus(unlockStatus, "Decrypted successfully.", "ok");
+      } catch {
+        decryptedOutput.value = "";
+        resultArea.classList.add("hidden");
+        setStatus(unlockStatus, "Decryption failed — wrong password or corrupted data.", "error");
+      } finally {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = "Unlock";
+      }
+    });
+
+    copyDecryptedBtn.addEventListener("click", () => copyText(decryptedOutput.value, copyDecryptedBtn));
+
+    lockBtn.addEventListener("click", () => {
+      decryptedOutput.value = "";
+      unlockPassword.value = "";
+      resultArea.classList.add("hidden");
+      setStatus(unlockStatus, "Locked and cleared.");
+    });
+
+    // Encrypt handler
+    encryptForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const plaintext = encryptPlaintext.value;
+      const password = encryptPassword.value;
+      const confirm = encryptPasswordConfirm.value;
+
+      if (!plaintext) {
+        setStatus(encryptStatus, "Enter text to encrypt.", "error");
+        return;
+      }
+      if (!password) {
+        setStatus(encryptStatus, "Enter a password.", "error");
+        return;
+      }
+      if (password !== confirm) {
+        setStatus(encryptStatus, "Passwords do not match.", "error");
+        return;
+      }
+
+      encryptBtn.disabled = true;
+      encryptBtn.textContent = "Encrypting…";
+      setStatus(encryptStatus, "");
+
+      try {
+        await new Promise((r) => setTimeout(r, 0));
+        const b64 = await encryptText(plaintext, password);
+        encryptedOutput.value = b64;
+        encryptResultArea.classList.remove("hidden");
+        setStatus(encryptStatus, "Encrypted successfully.", "ok");
+      } catch (err) {
+        setStatus(encryptStatus, "Encryption failed: " + err.message, "error");
+      } finally {
+        encryptBtn.disabled = false;
+        encryptBtn.textContent = "Encrypt";
+      }
+    });
+
+    copyEncryptedBtn.addEventListener("click", () => copyText(encryptedOutput.value, copyEncryptedBtn));
+
+    encryptClearBtn.addEventListener("click", () => {
+      encryptPlaintext.value = "";
+      encryptPassword.value = "";
+      encryptPasswordConfirm.value = "";
+      encryptedOutput.value = "";
+      encryptResultArea.classList.add("hidden");
+      setStatus(encryptStatus, "");
+    });
+  </script>
+</body>
+</html>
